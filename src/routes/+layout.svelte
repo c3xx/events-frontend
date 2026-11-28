@@ -16,7 +16,7 @@
 
 	onMount(async () => {
 		try {
-			// await authUser();
+			await authUser();
 			authLoaded = true;
 		} catch (err) {
 			console.error(err);
@@ -28,15 +28,15 @@
 		status = 'pending';
 		if (!authLoaded) return;
 		const pathname = page.url.pathname;
-		// if (pathname === '/events/new' && !permissionGrantedSomewhere('event:manage')) {
-		// 	status = 'forbidden';
-		// 	return;
-		// }
-		// const route = '/' + page.url.pathname.split('/')[1];
-		// if (!canAccessRoute(route)) {
-		// 	status = 'forbidden';
-		// 	return;
-		// }
+		if (pathname === '/events/new' && !permissionGrantedSomewhere('event:manage')) {
+			status = 'forbidden';
+			return;
+		}
+		const route = '/' + page.url.pathname.split('/')[1];
+		if (!canAccessRoute(route)) {
+			status = 'forbidden';
+			return;
+		}
 		status = 'authenticated';
 	});
 </script>
