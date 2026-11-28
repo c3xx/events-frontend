@@ -8,53 +8,56 @@
 	import { Calendar, Inbox } from '@lucide/svelte';
 	import { onMount } from 'svelte';
 	import { nav } from './header.svelte';
-	// import EventCalendar from '$lib/components/app/event-calendar.svelte';
+	import EventCalendar from '$lib/components/app/dashboard/event-calendar.svelte';
+	import NotificationsPannel from '$lib/components/app/dashboard/notifications-pannel.svelte';
+	import DateNotificationsBanner from '$lib/components/app/dashboard/date-notifications-banner.svelte';
+	import DashboardSidebar from '$lib/components/app/dashboard/dashboard-sidebar.svelte';
 
-	let approvalEvents = $state<LoadedData<PendingApprovalEvent[]>>({
-		state: 'pending',
-		message: 'Loading pending approvals...'
-	});
-	let pendingInvitations = $state<LoadedData<PendingInvitation[]>>({
-		state: 'pending',
-		message: 'Loading invitations...'
-	});
+	// let approvalEvents = $state<LoadedData<PendingApprovalEvent[]>>({
+	// 	state: 'pending',
+	// 	message: 'Loading pending approvals...'
+	// });
+	// let pendingInvitations = $state<LoadedData<PendingInvitation[]>>({
+	// 	state: 'pending',
+	// 	message: 'Loading invitations...'
+	// });
 
 	onMount(async () => {
 		nav.set([{ title: 'Dashboard', url: '/' }]);
 
-		try {
-			approvalEvents = {
-				state: 'success',
-				data: await loadApprovalEvents()
-			};
-		} catch (err: any) {
-			approvalEvents = {
-				state: 'failed',
-				message: err.message ?? 'Failed to load pending approvals'
-			};
-		}
-		try {
-			pendingInvitations = {
-				state: 'success',
-				data: await loadPendingInvitations()
-			};
-		} catch (err: any) {
-			pendingInvitations = {
-				state: 'failed',
-				message: err.message ?? 'Failed to load invitations'
-			};
-		}
+		// try {
+		// 	approvalEvents = {
+		// 		state: 'success',
+		// 		data: await loadApprovalEvents()
+		// 	};
+		// } catch (err: any) {
+		// 	approvalEvents = {
+		// 		state: 'failed',
+		// 		message: err.message ?? 'Failed to load pending approvals'
+		// 	};
+		// }
+		// try {
+		// 	pendingInvitations = {
+		// 		state: 'success',
+		// 		data: await loadPendingInvitations()
+		// 	};
+		// } catch (err: any) {
+		// 	pendingInvitations = {
+		// 		state: 'failed',
+		// 		message: err.message ?? 'Failed to load invitations'
+		// 	};
+		// }
 	});
 
-	let allEmpty = $derived.by(() => {
-		if (approvalEvents.state !== 'success') return false;
-		if (pendingInvitations.state !== 'success') return false;
-		return approvalEvents.data.length === 0 && pendingInvitations.data.length === 0;
-	});
+	// let allEmpty = $derived.by(() => {
+	// 	if (approvalEvents.state !== 'success') return false;
+	// 	if (pendingInvitations.state !== 'success') return false;
+	// 	return approvalEvents.data.length === 0 && pendingInvitations.data.length === 0;
+	// });
 </script>
 
-<div class="mx-auto flex max-w-prose flex-col">
-	<div class="flex h-full flex-col gap-y-8 p-r-pad">
+<div>
+	<!-- <div class="flex h-full flex-col gap-y-8 p-r-pad">
 		{#if allEmpty}
 			<div class="flex h-full w-full flex-col items-center justify-center">
 				<div class="flex flex-col items-center px-10 py-20">
@@ -139,6 +142,13 @@
 				{/each}
 			</div>
 		{/if}
-	</div>
+	</div> -->
 	<!-- <EventCalendar /> -->
+	<div class="flex h-full w-full gap-y-8 p-r-pad">
+		<div class="w-full">
+			<div class="sm:hidden"><DateNotificationsBanner /></div>
+			<!-- Place the necessary widgets here -->
+		</div>
+		<div class="max-sm:hidden w-full max-w-80"><DashboardSidebar /></div>
+	</div>
 </div>

@@ -781,3 +781,26 @@ export type EventAssignment = {
 };
 
 export type PasswordTokenType = 'set_password' | 'reset_password';
+
+//dashboard
+export type NotificationDataType = {
+	id: number;
+  type: 'event-invitation' | 'event-approval'; //more to add
+  timestamp: string;
+	sender: {
+		id: number;
+		fullName: string;
+		role: {
+			id: number;
+			name: string;
+		};
+		organization: {
+			id: number;
+			name: string;
+			type: {
+				id: number;
+				name: string;
+			};
+		};
+	};
+};
