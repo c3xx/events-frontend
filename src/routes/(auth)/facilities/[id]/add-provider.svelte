@@ -79,7 +79,7 @@
 			{/if}
 		</div>
 
-		<Sheet.Footer class="sticky bottom-0 bg-background p-0">
+		<Sheet.Footer class="sticky bottom-0 z-30 bg-background p-0">
 			<Button disabled={addLoading} type="submit">
 				{#if addLoading}
 					<Loader size="15" class="animate-spin" />

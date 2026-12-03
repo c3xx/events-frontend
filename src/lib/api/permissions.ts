@@ -1,8 +1,13 @@
 import { api } from '$lib/api';
 import type { ApiResponse, PermissionType } from '$lib/types';
 
-export async function loadPermissions() {
-	const res = await api.get('permissions').json<ApiResponse<PermissionType[]>>();
+export async function loadPermissions(filters: { type?: 'authority' | 'user' }) {
+	const query = new URLSearchParams();
+	if (filters.type != null) query.set('type', filters.type);
+
+	const res = await api
+		.get('permissions', { searchParams: query })
+		.json<ApiResponse<PermissionType[]>>();
 	if (res.success) {
 		return res.data;
 	} else {

@@ -1,15 +1,22 @@
 <script lang="ts">
+	import { Button } from '$lib/components/ui/button/index.js';
 	import Calendar from '$lib/components/ui/calendar/calendar.svelte';
 	import * as Popover from '$lib/components/ui/popover/index.js';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import { getLocalTimeZone, type CalendarDate } from '@internationalized/date';
-	import type { ClassValue } from 'tailwind-variants';
+	import { getLocalTimeZone, type CalendarDate, type DateValue } from '@internationalized/date';
 	import { CalendarIcon } from '@lucide/svelte';
+	import type { ClassValue } from 'tailwind-variants';
 
 	let {
 		value = $bindable(),
-		class: className
-	}: { value: CalendarDate | undefined; class?: ClassValue } = $props();
+		class: className,
+		minValue,
+		maxValue
+	}: {
+		value: CalendarDate | undefined;
+		class?: ClassValue;
+		minValue?: DateValue | undefined;
+		maxValue?: DateValue | undefined;
+	} = $props();
 
 	let open = $state(false);
 </script>
@@ -38,6 +45,8 @@
 			onValueChange={() => {
 				open = false;
 			}}
+			{minValue}
+			{maxValue}
 		/>
 	</Popover.Content>
 </Popover.Root>

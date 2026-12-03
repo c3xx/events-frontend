@@ -9,7 +9,11 @@
 	import { buttonVariants } from '$lib/components/ui/button/button.svelte';
 	import Button from '$lib/components/ui/button/button.svelte';
 	import SideSheet from '$lib/components/app/side-sheet.svelte';
-	import { deleteFacilityMember, getFacilityMemberByEmail, updateFacilityMemberRoles } from '$lib/api/facilities';
+	import {
+		deleteFacilityMember,
+		getFacilityMemberByEmail,
+		updateFacilityMemberRoles
+	} from '$lib/api/facilities';
 
 	let userId: number | null = $state(null);
 	let userRoles = $state<LoadedData<EntityMember['roles']>>({
@@ -266,7 +270,7 @@
 				</div>
 			{/if}
 		</div>
-		<Sheet.Footer class="sticky bottom-0 bg-background p-0">
+		<Sheet.Footer class="sticky bottom-0 z-30 bg-background p-0">
 			<Button
 				class={`${saved ? 'bg-green-700 text-background' : ''}`}
 				onclick={updateRoles}

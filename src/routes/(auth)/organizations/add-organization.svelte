@@ -13,7 +13,7 @@
 
 	let form: HTMLFormElement;
 	let name = $state('');
-	let org: Organization | null = $state(null);
+	let parentOrganization: Organization | null = $state(null);
 	let type: OrganizationType | null = $state(null);
 	let addLoading = $state(false);
 
@@ -30,12 +30,12 @@
 			const formData = new FormData(e.currentTarget as HTMLFormElement);
 
 			const name = formData.get('name')?.toString().trim();
-			if (!name || org === null || type === null) {
+			if (!name || type === null) {
 				errorText = 'All are required fields.';
 				return;
 			}
 			errorText = '';
-			const { id } = await createOrg(name, type.id, org.id);
+			const { id } = await createOrg(name, type.id, parentOrganization?.id);
 			organizations = {
 				state: 'success',
 				data: [
@@ -44,14 +44,30 @@
 						id: id,
 						name: name,
 						isActive: false,
+						createdAt: new Date().toISOString(),
+						type: {
+							id: type.id,
+							name: type.name
+						},
+						parentOrganization:
+							parentOrganization == null
+								? null
+								: {
+										id: parentOrganization.id,
+										name: parentOrganization.name,
+										type: {
+											id: parentOrganization.id,
+											name: parentOrganization.name
+										}
+									},
 						organizationTypeId: type.id,
-						parentOrganizationId: org.id
+						parentOrganizationId: parentOrganization == null ? null : parentOrganization.id
 					}
 				]
 			};
 			form.reset();
 			type = null;
-			org = null;
+			parentOrganization = null;
 			addSheetOpen = false;
 		} catch (err: any) {
 			errorText = err.message;
@@ -78,9 +94,13 @@
 		</div>
 		<div class="grid gap-3">
 			<Label for="org" class="text-end">Parent Organization</Label>
-			<DynamicSelectButton name="parent organization" bind:value={org} loadFn={loadOrgs} />
+			<DynamicSelectButton
+				name="parent organization"
+				bind:value={parentOrganization}
+				loadFn={loadOrgs}
+			/>
 		</div>
-		<Sheet.Footer class="sticky bottom-0 bg-background p-0">
+		<Sheet.Footer class="sticky bottom-0 z-30 bg-background p-0">
 			<Button disabled={addLoading} type="submit"
 				>{#if addLoading}
 					<Loader size="15" class="animate-spin" />

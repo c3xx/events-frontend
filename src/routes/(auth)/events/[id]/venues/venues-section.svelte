@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Button from '$lib/components/ui/button/button.svelte';
 	import { formatDateDayAndMonthAndYear, formatDateOnlyTime } from '$lib/helpers';
-	import type { EventDetail, EventVenueAllotment, Venue } from '$lib/types';
+	import type { EventDetail, EventVenueAllotment, EventVenueCandidate, Venue } from '$lib/types';
 	import { Bed, Plus, X } from '@lucide/svelte';
 	import VenuesDatetimeSelectionPopup from './venues-datetime-selection-popup.svelte';
 	import VenuesSelectionPopup from './venues-selection-popup.svelte';
@@ -40,7 +40,7 @@
 		}[];
 	} = $props();
 
-	let selectedVenue: Venue | null = $state(null);
+	let selectedVenue: EventVenueCandidate | null = $state(null);
 	let venueSelectedForDeletetion: EventVenueAllotment | null = $state(null);
 
 	let selectVenuePopupOpen = $state(false);
@@ -140,6 +140,7 @@
 	bind:isDateTimePopupOpen={selectDateTimePopupOpen}
 	bind:isOpen={selectVenuePopupOpen}
 	bind:selectedVenue
+	bind:event
 />
 
 <VenuesDatetimeSelectionPopup

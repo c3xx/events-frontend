@@ -1,29 +1,39 @@
 <script lang="ts">
-	import { loadVenues } from '$lib/api/venue';
+	import { loadEventVenueCandidates } from '$lib/api/events';
 	import * as Dialog from '$lib/components/ui/dialog/index.js';
-	import { type EventVenueAllotment, type LoadedData, type Venue } from '$lib/types';
+	import {
+		type EventDetail,
+		type EventVenueAllotment,
+		type EventVenueCandidate,
+		type LoadedData
+	} from '$lib/types';
 	import { Search, X } from '@lucide/svelte';
+	import { toast } from 'svelte-sonner';
 
 	let {
 		isOpen = $bindable(false),
 		isDateTimePopupOpen = $bindable(false),
 		allotedVenues = $bindable(),
-		selectedVenue = $bindable()
+		selectedVenue = $bindable(),
+		event = $bindable()
 	}: {
 		isOpen: boolean;
 		isDateTimePopupOpen: boolean;
 		allotedVenues: EventVenueAllotment[];
-		selectedVenue: null | Venue;
+		selectedVenue: null | EventVenueCandidate;
+		event: EventDetail;
 	} = $props();
 
-	let venues = $state<LoadedData<Venue[]>>({
+	let venueCandidates = $state<LoadedData<EventVenueCandidate[]>>({
 		state: 'pending',
 		message: 'Loading venues...'
 	});
 
 	let filteredVenues = $derived.by(() => {
-		if (venues.state !== 'success') return [];
-		return venues.data.filter((v) => v.name.toLowerCase().includes(searchText.toLowerCase()));
+		if (venueCandidates.state !== 'success') return [];
+		return venueCandidates.data.filter((v) =>
+			v.name.toLowerCase().includes(searchText.toLowerCase())
+		);
 	});
 
 	let searchText = $state('');
@@ -31,12 +41,12 @@
 	$effect(() => {
 		(async () => {
 			try {
-				venues = {
+				venueCandidates = {
 					state: 'success',
-					data: await loadVenues()
+					data: await loadEventVenueCandidates(event.id)
 				};
 			} catch (err: any) {
-				venues = {
+				venueCandidates = {
 					state: 'failed',
 					message: err.message ?? 'Failed to load venues'
 				};
@@ -69,20 +79,29 @@
 					{/if}
 				</div>
 				<div class="h-50 w-full overflow-auto rounded bg-muted">
-					{#if venues.state === 'pending' || venues.state === 'failed'}
-						<p class="p-xs text-xs text-muted-foreground">{venues.message}</p>
+					{#if venueCandidates.state === 'pending' || venueCandidates.state === 'failed'}
+						<p class="p-xs text-xs text-muted-foreground">{venueCandidates.message}</p>
 					{:else}
 						<div>
 							{#each filteredVenues as v}
 								<button
 									onclick={() => {
+										if (!v.isAvailable) {
+											return toast.error('This venue is unavailable for requesting.');
+										}
 										selectedVenue = v;
 										isDateTimePopupOpen = true;
 										isOpen = false;
 									}}
-									class="flex w-full cursor-pointer items-center justify-start gap-xs border-b p-xs last:border-b-0 hover:bg-neutral-200"
+									disabled={!v.isAvailable}
+									class="w-full cursor-pointer items-center justify-start gap-xs border-b p-xs last:border-b-0 hover:bg-neutral-200"
 								>
-									<p class="text-left text-sm">{v.name}</p>
+									<p class="text-left">{v.name}</p>
+									{#if !v.isAvailable}
+										<p class="text-left text-sm text-red-500">
+											{v.unavailabilityReason ?? 'The reason of unavailability is not specified.'}
+										</p>
+									{/if}
 								</button>
 							{/each}
 						</div>
