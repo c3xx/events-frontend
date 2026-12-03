@@ -262,7 +262,7 @@
 			{/if}
 		{/if}
 	{/if}
-	<Sheet.Footer>
+	<Sheet.Footer class="sticky bottom-0 z-30 bg-background p-0">
 		<Button
 			class={`${saved ? 'bg-green-700 text-background' : ''}`}
 			onclick={updateRoles}

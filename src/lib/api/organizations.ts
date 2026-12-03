@@ -6,7 +6,9 @@ import type {
 	EntityMember,
 	OrganizationType,
 	Role,
-	User
+	User,
+	AuthorityHolder,
+	AuthorityPermissionCode
 } from '$lib/types';
 
 export async function getOrgById(id: number) {
@@ -42,7 +44,7 @@ export async function loadOrgTypes() {
 export async function createOrg(
 	name: string,
 	organizationTypeId: number,
-	parentOrganizationId: number
+	parentOrganizationId?: number | null
 ) {
 	if (!name || !organizationTypeId) {
 		throw new Error('Name and Type ID are required fields');
@@ -205,6 +207,93 @@ export async function deleteOrganizationMember(id: number, userId: number) {
 		.json<ApiResponse<{ id: number; roleId: number }[]>>();
 	if (res.success) {
 		return res.data; //fix this later, remove index as this should be a single value
+	} else {
+		throw new Error(res.message);
+	}
+}
+
+export async function loadOrganizationAuthorityHolders(organizationId: number) {
+	if (organizationId == null) {
+		throw new Error('Organization ID is required');
+	}
+	const res = await api
+		.get(`organizations/${organizationId}/authorities`)
+		.json<ApiResponse<AuthorityHolder[]>>();
+	if (res.success) {
+		return res.data;
+	} else {
+		throw new Error(res.message);
+	}
+}
+
+export async function loadOrganizationAuthorityHolderPermissions(
+	organizationId: number,
+	authorityId: number
+) {
+	if (organizationId == null || authorityId == null) {
+		throw new Error('Organization ID is required');
+	}
+	const res = await api
+		.get(`organizations/${organizationId}/authorities/${authorityId}/permissions`)
+		.json<ApiResponse<{ code: AuthorityPermissionCode; description: string }[]>>();
+	if (res.success) {
+		return res.data;
+	} else {
+		throw new Error(res.message);
+	}
+}
+
+export async function addOrganizationAuthorityHolder(
+	organizationId: number,
+	holderOrganizationId: number
+) {
+	if (organizationId == null || holderOrganizationId == null) {
+		throw new Error('All fields are required');
+	}
+	const res = await api
+		.post(`organizations/${organizationId}/authorities`, {
+			json: { organizationId: holderOrganizationId }
+		})
+		.json<ApiResponse<{ id: number }>>();
+	if (res.success) {
+		return res.data;
+	} else {
+		throw new Error(res.message);
+	}
+}
+
+export async function setOrganizationAuthorityHolderPermissions(
+	organizationId: number,
+	authorityId: number,
+	permissionCodes: AuthorityPermissionCode[]
+) {
+	if (organizationId == null || authorityId == null) {
+		throw new Error('All fields are required');
+	}
+	const res = await api
+		.put(`organizations/${organizationId}/authorities/${authorityId}/permissions`, {
+			json: { permissionCodes: permissionCodes }
+		})
+		.json<ApiResponse<true>>();
+	if (res.success) {
+		return res.data;
+	} else {
+		throw new Error(res.message);
+	}
+}
+
+export async function removeOrganizationAuthorityHolder(
+	organizationId: number,
+	authorityId: number
+) {
+	if (organizationId == null || authorityId == null) {
+		throw new Error('All fields are required');
+	}
+	const res = await api
+		.delete(`organizations/${organizationId}/authorities/${authorityId}`)
+		.json<ApiResponse<true>>();
+	if (res.success) {
+		return res.data;
 	} else {
 		throw new Error(res.message);
 	}

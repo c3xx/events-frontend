@@ -2,7 +2,12 @@
 	import { allotEventVenue } from '$lib/api/events/venue-allotments';
 	import Button from '$lib/components/ui/button/button.svelte';
 	import * as Dialog from '$lib/components/ui/dialog/index.js';
-	import { type EventDetail, type EventVenueAllotment, type Venue } from '$lib/types';
+	import {
+		type EventDetail,
+		type EventVenueAllotment,
+		type EventVenueCandidate,
+		type Venue
+	} from '$lib/types';
 	import { Calendar, Clock, Loader } from '@lucide/svelte';
 
 	let {
@@ -15,7 +20,7 @@
 		eventId: number;
 		event: EventDetail;
 		isOpen: boolean;
-		selectedVenue: null | Venue;
+		selectedVenue: null | EventVenueCandidate;
 		allotedVenues: EventVenueAllotment[];
 	} = $props();
 

@@ -237,9 +237,23 @@ export type Facility = {
 export type Organization = {
 	id: number;
 	name: string;
+	type: {
+		id: number;
+		name: string;
+	};
+	parentOrganization: {
+		id: number;
+		name: string;
+		type: {
+			id: number;
+			name: string;
+		};
+	} | null;
+	createdAt: string;
+	isActive: boolean;
+
 	organizationTypeId: number;
 	parentOrganizationId: number | null;
-	isActive: boolean;
 };
 
 export type Role = {
@@ -288,36 +302,36 @@ export type RoleType = {
 	name: string;
 };
 
-export type PermissionCode =
+export type UserPermissionCode =
 	| 'organization:create'
 	| 'organization:add_member'
 	| 'venue:create'
 	| 'venue:add_member'
 	| 'venue:modify_facilities'
+	| 'facility:create'
 	| 'user:create'
 	| 'event:manage'
 	| 'event:view_own'
-	| 'event:view_all_confirmed'
-	| 'event:view_all'
-	| 'event:view_all_non_draft'
-	| 'event:allot_venue'
 	| 'event_organizer_invitation:respond'
 	| 'role:modify_permissions'
-	| 'event_type:create'
 	| 'event_type:delete'
+	| 'event_type:create'
 	| 'event_type:modify_hierarchy'
 	| 'event_category:create'
-	| 'facility:create'
 	| 'organization_type:create'
 	| 'organization_type:modify_hierarchy'
 	| 'organization_type:create_role'
 	| 'venue_type:create'
 	| 'venue_type:create_role'
-	| 'event_organizer:manage';
+	| 'authority_organization:view_organization_events'
+	| 'authority_organization:cancel_organization_events';
+
+export type AuthorityPermissionCode = 'venue:request' | 'event:view' | 'event:cancel';
 
 export type PermissionType = {
 	id: number;
-	code: PermissionCode;
+	type: 'managed_entity_authority' | 'user';
+	code: UserPermissionCode | AuthorityPermissionCode;
 	description: string;
 };
 
@@ -344,7 +358,7 @@ export type AuthUser = {
 		roles: {
 			id: number;
 			name: string;
-			permissions: PermissionCode[];
+			permissions: UserPermissionCode[];
 		}[];
 	}[];
 };
@@ -475,6 +489,29 @@ export type Event = {
 	expectedParticipants: number;
 	requestDetails: string;
 	organizers: EventOrganizer[];
+};
+
+export type EventVenueCandidate = {
+	id: number;
+	name: string;
+	type: {
+		id: number;
+		name: string;
+	};
+	accessLevel: VenueAccessLevel;
+	maxCapacity: number;
+	isAvailable: boolean;
+	unavailabilityReason: string | null;
+	ownerOrganization: {
+		id: number;
+		name: string;
+		type: {
+			id: number;
+			name: string;
+		};
+		isActive: boolean;
+	} | null;
+	isActive: boolean;
 };
 
 export type EventSummary = {
@@ -782,11 +819,24 @@ export type EventAssignment = {
 
 export type PasswordTokenType = 'set_password' | 'reset_password';
 
+export type AuthorityHolder = {
+	id: number;
+	scope: {
+		type: 'organization' | 'venue' | 'facility';
+		id: number;
+		name: string;
+		kind: {
+			id: number;
+			name: string;
+		};
+	};
+};
+
 //dashboard
 export type NotificationDataType = {
 	id: number;
-  type: 'event-invitation' | 'event-approval'; //more to add
-  timestamp: string;
+	type: 'event-invitation' | 'event-approval'; //more to add
+	timestamp: string;
 	sender: {
 		id: number;
 		fullName: string;

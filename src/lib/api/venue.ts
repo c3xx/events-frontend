@@ -7,7 +7,9 @@ import type {
 	Role,
 	EntityMember,
 	VenueFacility,
-	VenueDetail
+	VenueDetail,
+	AuthorityHolder,
+	AuthorityPermissionCode
 } from '$lib/types';
 
 export async function getVenueById(id: number) {
@@ -205,6 +207,82 @@ export async function loadChildrenVenueType(id: number) {
 			}[]
 		>
 	>();
+	if (res.success) {
+		return res.data;
+	} else {
+		throw new Error(res.message);
+	}
+}
+
+export async function loadVenueAuthorityHolders(venueId: number) {
+	if (venueId == null) {
+		throw new Error('Venue ID is required');
+	}
+	const res = await api.get(`venues/${venueId}/authorities`).json<ApiResponse<AuthorityHolder[]>>();
+	if (res.success) {
+		return res.data;
+	} else {
+		throw new Error(res.message);
+	}
+}
+
+export async function loadVenueAuthorityHolderPermissions(venueId: number, authorityId: number) {
+	if (venueId == null || authorityId == null) {
+		throw new Error('Organization ID is required');
+	}
+	const res = await api
+		.get(`venues/${venueId}/authorities/${authorityId}/permissions`)
+		.json<ApiResponse<{ code: AuthorityPermissionCode; description: string }[]>>();
+	if (res.success) {
+		return res.data;
+	} else {
+		throw new Error(res.message);
+	}
+}
+
+export async function addVenueAuthorityHolder(venueId: number, holderOrganizationId: number) {
+	if (venueId == null || holderOrganizationId == null) {
+		throw new Error('All fields are required');
+	}
+	const res = await api
+		.post(`venues/${venueId}/authorities`, {
+			json: { organizationId: holderOrganizationId }
+		})
+		.json<ApiResponse<{ id: number }>>();
+	if (res.success) {
+		return res.data;
+	} else {
+		throw new Error(res.message);
+	}
+}
+
+export async function setVenueAuthorityHolderPermissions(
+	venueId: number,
+	authorityId: number,
+	permissionCodes: AuthorityPermissionCode[]
+) {
+	if (venueId == null || authorityId == null) {
+		throw new Error('All fields are required');
+	}
+	const res = await api
+		.put(`venues/${venueId}/authorities/${authorityId}/permissions`, {
+			json: { permissionCodes: permissionCodes }
+		})
+		.json<ApiResponse<true>>();
+	if (res.success) {
+		return res.data;
+	} else {
+		throw new Error(res.message);
+	}
+}
+
+export async function removeVenueAuthorityHolder(venueId: number, authorityId: number) {
+	if (venueId == null || authorityId == null) {
+		throw new Error('All fields are required');
+	}
+	const res = await api
+		.delete(`venues/${venueId}/authorities/${authorityId}`)
+		.json<ApiResponse<true>>();
 	if (res.success) {
 		return res.data;
 	} else {
