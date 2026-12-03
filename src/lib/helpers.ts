@@ -35,6 +35,16 @@ export function getDaysInMonth(year: number, month: number) {
 	return new Date(year, month, 0).getDate();
 }
 
+export function getDaysInPrevMonth(year: number, month: number) {
+	if (month == 1) {
+		year--;
+		month = 12;
+	} else {
+		month--;
+	}
+	return new Date(year, month, 0).getDate();
+}
+
 export function canAccessRoute(route: string): boolean {
 	if (UNPROTECTED_ROUTES.includes(route)) return true;
 	const user = authInfo.get();

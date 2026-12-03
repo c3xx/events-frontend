@@ -144,11 +144,15 @@
 		{/if}
 	</div> -->
 	<!-- <EventCalendar /> -->
-	<div class="flex h-full w-full gap-y-8 p-r-pad">
+	<div class="flex h-full w-full gap-xs p-r-pad max-sm:flex-col">
 		<div class="w-full">
-			<div class="sm:hidden"><DateNotificationsBanner /></div>
+			<!-- <div class="sm:hidden"><DateNotificationsBanner /></div> -->
 			<!-- Place the necessary widgets here -->
+			//
 		</div>
-		<div class="max-sm:hidden w-full max-w-80"><DashboardSidebar /></div>
+		<div class="flex w-full flex-col gap-6 sm:max-w-80">
+			<EventCalendar />
+			<NotificationsPannel />
+		</div>
 	</div>
 </div>
