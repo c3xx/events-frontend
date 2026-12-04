@@ -4,7 +4,7 @@
 	import { MONTHS, WEEK_DAYS } from '$lib/constants';
 	import { formatDateOnlyTime, getDaysInMonth, getDaysInPrevMonth } from '$lib/helpers';
 	import type { CalendarEventsAndDate, LoadedData } from '$lib/types';
-	import { CalendarSearch, ChevronLeft, ChevronRight, X } from '@lucide/svelte';
+	import { CalendarSearch, ChevronLeft, ChevronRight, Loader, X } from '@lucide/svelte';
 	import { slide } from 'svelte/transition';
 
 	let DATE_NOW = new Date(Date.now());
@@ -41,10 +41,7 @@
 			activeMonth = MONTHS[activeMonthNumeric - 2];
 		}
 		activeMonth = MONTHS[activeMonthNumeric - 1];
-		selectedDay = null;
-		selectedMonth = null;
-		selectedYear = null;
-		selectedWeekDay = null;
+		closeSelectedDay();
 	}
 
 	function nextMonth() {
@@ -54,10 +51,7 @@
 		} else {
 			activeMonth = MONTHS[activeMonthNumeric];
 		}
-		selectedDay = null;
-		selectedMonth = null;
-		selectedYear = null;
-		selectedWeekDay = null;
+		closeSelectedDay();
 	}
 
 	function checkIfToday(day: number, month: number, year: number): boolean {
@@ -73,10 +67,7 @@
 	function gotoNow() {
 		activeYear = CURRENT_YEAR;
 		activeMonth = CURRENT_MONTH;
-		selectedDay = null;
-		selectedMonth = null;
-		selectedYear = null;
-		selectedWeekDay = null;
+		closeSelectedDay();
 	}
 
 	function onDayClick(day: number, month: number, year: number, weekDay: number) {
@@ -97,11 +88,17 @@
 		selectedDay = null;
 		selectedMonth = null;
 		selectedYear = null;
+		selectedWeekDay = null;
 	}
 
 	$effect(() => {
 		(async () => {
 			try {
+				activeMonthEvents = {
+					state: 'pending',
+					message: 'Loading events of this month'
+				};
+				closeSelectedDay();
 				const startDate = new Date(activeYear, activeMonthNumeric - 1, 1);
 				activeMonthEvents = {
 					state: 'success',
@@ -146,6 +143,9 @@
 	<div class="text-md mb-xs flex items-center gap-xxs font-bold">
 		<div>{activeMonth}</div>
 		<div>{activeYear}</div>
+		{#if activeMonthEvents.state === 'pending'}
+			<div class="flex items-center"><Loader class="animate-spin" size="10" /></div>
+		{/if}
 		<div class="w-full"></div>
 		{#if activeMonth !== CURRENT_MONTH || activeYear !== CURRENT_YEAR}
 			<Button
@@ -182,7 +182,7 @@
 				onclick={() => {
 					onDayClick(day, month, year, index % 7);
 				}}
-				class={`flex aspect-square w-full cursor-pointer items-center justify-center rounded-full p-1 opacity-30 ${selectedDay === day && selectedMonth === month && selectedYear === year ? 'border border-foreground bg-primary/10' : isDayEventful(day, month, year) ? 'bg-primary/30' : checkIfToday(day, month, year) ? 'bg-foreground text-background hover:bg-foreground/90' : 'hover:bg-muted'}`}
+				class={`flex aspect-square w-full cursor-pointer items-center justify-center rounded-full p-1 opacity-30 ${activeMonthEvents.state === 'success' ? 'transition' : ''} ${selectedDay === day && selectedMonth === month && selectedYear === year ? 'border border-foreground bg-primary/10' : isDayEventful(day, month, year) ? 'bg-primary/30' : checkIfToday(day, month, year) ? 'bg-foreground text-background hover:bg-foreground/90' : 'hover:bg-muted'}`}
 			>
 				{day}
 			</button>
@@ -192,7 +192,7 @@
 				onclick={() => {
 					onDayClick(day, activeMonthNumeric, activeYear, (dayOffset + index) % 7);
 				}}
-				class={`flex aspect-square w-full cursor-pointer items-center justify-center rounded-full p-1 ${selectedDay === day && selectedMonth === activeMonthNumeric && selectedYear === activeYear ? 'border border-foreground bg-primary/10' : isDayEventful(day, activeMonthNumeric, activeYear) ? 'bg-primary/30' : checkIfToday(day, activeMonthNumeric, activeYear) ? 'bg-foreground text-background hover:bg-foreground/90' : 'hover:bg-muted'}`}
+				class={`flex aspect-square w-full cursor-pointer items-center justify-center rounded-full p-1 ${activeMonthEvents.state === 'success' ? 'transition' : ''} ${selectedDay === day && selectedMonth === activeMonthNumeric && selectedYear === activeYear ? 'border border-foreground bg-primary/10' : isDayEventful(day, activeMonthNumeric, activeYear) ? 'bg-primary/30' : checkIfToday(day, activeMonthNumeric, activeYear) ? 'bg-foreground text-background hover:bg-foreground/90' : 'hover:bg-muted'}`}
 			>
 				{day}
 			</button>
@@ -205,7 +205,7 @@
 				onclick={() => {
 					onDayClick(day, month, year, (dayOffset + daysInActiveMonthYear + index) % 7);
 				}}
-				class={`flex aspect-square w-full cursor-pointer items-center justify-center rounded-full p-1 opacity-30 ${selectedDay === day && selectedMonth === month && selectedYear === year ? 'border border-foreground bg-primary/10' : isDayEventful(day, month, year) ? 'bg-primary/30' : checkIfToday(day, month, year) ? 'bg-foreground text-background hover:bg-foreground/90' : 'hover:bg-muted'}`}
+				class={`flex aspect-square w-full cursor-pointer items-center justify-center rounded-full p-1 opacity-30 ${activeMonthEvents.state === 'success' ? 'transition' : ''} ${selectedDay === day && selectedMonth === month && selectedYear === year ? 'border border-foreground bg-primary/10' : isDayEventful(day, month, year) ? 'bg-primary/30' : checkIfToday(day, month, year) ? 'bg-foreground text-background hover:bg-foreground/90' : 'hover:bg-muted'}`}
 			>
 				{day}
 			</button>
