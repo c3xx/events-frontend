@@ -150,7 +150,7 @@
 			<!-- Place the necessary widgets here -->
 			//
 		</div>
-		<div class="flex w-full flex-col gap-6 sm:max-w-80">
+		<div class="flex w-full flex-col gap-r-pad sm:max-w-80">
 			<EventCalendar />
 			<NotificationsPannel />
 		</div>
