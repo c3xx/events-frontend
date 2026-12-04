@@ -1,8 +1,10 @@
 <script lang="ts">
+	import { loadCalculatedCalendarEvents } from '$lib/api/me/me';
 	import Button from '$lib/components/ui/button/button.svelte';
 	import { MONTHS, WEEK_DAYS } from '$lib/constants';
-	import { getDaysInMonth, getDaysInPrevMonth } from '$lib/helpers';
-	import { CalendarSearch, ChevronLeft, ChevronRight } from '@lucide/svelte';
+	import { formatDateOnlyTime, getDaysInMonth, getDaysInPrevMonth } from '$lib/helpers';
+	import type { CalendarEventsAndDate, LoadedData } from '$lib/types';
+	import { CalendarSearch, ChevronLeft, ChevronRight, X } from '@lucide/svelte';
 	import { slide } from 'svelte/transition';
 
 	let DATE_NOW = new Date(Date.now());
@@ -21,37 +23,49 @@
 	let days = $derived(Array.from({ length: daysInActiveMonthYear }, (_, i) => i + 1));
 
 	let selectedDay: undefined | null | number = $state(undefined);
+	let selectedMonth: undefined | null | number = $state(undefined);
+	let selectedYear: undefined | null | number = $state(undefined);
 	let selectedWeekDay: undefined | null | number = $state(undefined);
 
-	$effect(() => {
-		console.log(activeMonthNumeric);
-		console.log(daysInActiveMonthYear);
+	let activeMonthEvents: LoadedData<CalendarEventsAndDate[]> = $state({
+		state: 'pending',
+		message: 'Loading events of this month'
 	});
+	let selectedDayEvents: CalendarEventsAndDate['events'] | undefined | null = $state(undefined);
 
 	function prevMonth() {
 		if (activeMonthNumeric == 1) {
+			activeMonth = MONTHS[11];
 			activeYear--;
-			activeMonthNumeric = 12;
 		} else {
-			activeMonthNumeric -= 1;
+			activeMonth = MONTHS[activeMonthNumeric - 2];
 		}
 		activeMonth = MONTHS[activeMonthNumeric - 1];
 		selectedDay = null;
+		selectedMonth = null;
+		selectedYear = null;
 		selectedWeekDay = null;
 	}
 
 	function nextMonth() {
 		if (activeMonthNumeric == 12) {
+			activeMonth = MONTHS[0];
 			activeYear++;
+		} else {
+			activeMonth = MONTHS[activeMonthNumeric];
 		}
-		activeMonthNumeric = (activeMonthNumeric % 12) + 1;
-		activeMonth = MONTHS[activeMonthNumeric - 1];
 		selectedDay = null;
+		selectedMonth = null;
+		selectedYear = null;
 		selectedWeekDay = null;
 	}
 
-	function checkIfCurrentMonth(): boolean {
-		if (activeMonthNumeric == DATE_NOW.getMonth() + 1 && activeYear == DATE_NOW.getFullYear())
+	function checkIfToday(day: number, month: number, year: number): boolean {
+		if (
+			day == DATE_NOW.getDate() &&
+			month == DATE_NOW.getMonth() + 1 &&
+			year == DATE_NOW.getFullYear()
+		)
 			return true;
 		return false;
 	}
@@ -59,11 +73,72 @@
 	function gotoNow() {
 		activeYear = CURRENT_YEAR;
 		activeMonth = CURRENT_MONTH;
+		selectedDay = null;
+		selectedMonth = null;
+		selectedYear = null;
+		selectedWeekDay = null;
 	}
 
-	function onDayClick(day: number, weekDay: number) {
+	function onDayClick(day: number, month: number, year: number, weekDay: number) {
+		selectedDayEvents = null;
+		if (day === selectedDay && month === selectedMonth && year === selectedYear) {
+			closeSelectedDay();
+			return;
+		}
 		selectedDay = day;
+		selectedMonth = month;
+		selectedYear = year;
 		selectedWeekDay = weekDay;
+		getDayEvents(day, month, year);
+	}
+
+	function closeSelectedDay() {
+		selectedDayEvents = null;
+		selectedDay = null;
+		selectedMonth = null;
+		selectedYear = null;
+	}
+
+	$effect(() => {
+		(async () => {
+			try {
+				const startDate = new Date(activeYear, activeMonthNumeric - 1, 1);
+				activeMonthEvents = {
+					state: 'success',
+					data: await loadCalculatedCalendarEvents({
+						start: startDate,
+						next: daysInActiveMonthYear,
+						status: ['approved', 'pending']
+					})
+				};
+				// console.log(activeMonthEvents.data);
+			} catch (err: any) {
+				activeMonthEvents = {
+					state: 'failed',
+					message: 'Failed to load events'
+				};
+			}
+		})();
+	});
+
+	function getUTCDate(day: number, month: number, year: number) {
+		const monthString = String(month).padStart(2, '0');
+		const date = String(day).padStart(2, '0');
+		return `${year}-${monthString}-${date}`;
+	}
+
+	function isDayEventful(day: number, month: number, year: number) {
+		if (activeMonthEvents.state !== 'success') return;
+		return activeMonthEvents.data.some((e) => e.utcDate === getUTCDate(day, month, year));
+	}
+
+	function getDayEvents(day: number, month: number, year: number) {
+		if (activeMonthEvents.state !== 'success') return;
+		for (const set of activeMonthEvents.data) {
+			if (getUTCDate(day, month, year) === set.utcDate) {
+				selectedDayEvents = set.events;
+			}
+		}
 	}
 </script>
 
@@ -100,36 +175,73 @@
 			</div>
 		{/each}
 		{#each Array.from({ length: dayOffset }) as offsetDay, index}
-			<div
-				class="flex aspect-square w-full items-center justify-center rounded-sm p-1 text-muted-foreground/50"
+			{@const day = daysInPrevMonthYear - dayOffset + index + 1}
+			{@const month = activeMonthNumeric - 1 === 0 ? 12 : activeMonthNumeric - 1}
+			{@const year = activeMonthNumeric - 1 === 0 ? activeYear - 1 : activeYear}
+			<button
+				onclick={() => {
+					onDayClick(day, month, year, index % 7);
+				}}
+				class={`flex aspect-square w-full cursor-pointer items-center justify-center rounded-full p-1 opacity-30 ${selectedDay === day && selectedMonth === month && selectedYear === year ? 'border border-foreground bg-primary/10' : isDayEventful(day, month, year) ? 'bg-primary/30' : checkIfToday(day, month, year) ? 'bg-foreground text-background hover:bg-foreground/90' : 'hover:bg-muted'}`}
 			>
-				{daysInPrevMonthYear - dayOffset + index + 1}
-			</div>
+				{day}
+			</button>
 		{/each}
 		{#each days as day, index}
 			<button
 				onclick={() => {
-					onDayClick(day, (dayOffset + index) % 7);
+					onDayClick(day, activeMonthNumeric, activeYear, (dayOffset + index) % 7);
 				}}
-				class={`flex aspect-square w-full cursor-pointer items-center justify-center rounded-full p-1 ${selectedDay === day ? 'bg-primary/10' : checkIfCurrentMonth() && day == DATE_NOW.getDate() ? 'bg-primary/60 hover:bg-primary/70' : 'hover:bg-muted'}`}
+				class={`flex aspect-square w-full cursor-pointer items-center justify-center rounded-full p-1 ${selectedDay === day && selectedMonth === activeMonthNumeric && selectedYear === activeYear ? 'border border-foreground bg-primary/10' : isDayEventful(day, activeMonthNumeric, activeYear) ? 'bg-primary/30' : checkIfToday(day, activeMonthNumeric, activeYear) ? 'bg-foreground text-background hover:bg-foreground/90' : 'hover:bg-muted'}`}
 			>
 				{day}
 			</button>
 		{/each}
 		{#each Array.from({ length: 42 - (dayOffset + daysInActiveMonthYear) }) as offsetDay, index}
-			<div
-				class="flex aspect-square w-full items-center justify-center rounded-sm p-1 text-muted-foreground/50"
+			{@const day = index + 1}
+			{@const month = activeMonthNumeric + 1 > 12 ? 1 : activeMonthNumeric + 1}
+			{@const year = activeMonthNumeric + 1 > 12 ? activeYear + 1 : activeYear}
+			<button
+				onclick={() => {
+					onDayClick(day, month, year, (dayOffset + daysInActiveMonthYear + index) % 7);
+				}}
+				class={`flex aspect-square w-full cursor-pointer items-center justify-center rounded-full p-1 opacity-30 ${selectedDay === day && selectedMonth === month && selectedYear === year ? 'border border-foreground bg-primary/10' : isDayEventful(day, month, year) ? 'bg-primary/30' : checkIfToday(day, month, year) ? 'bg-foreground text-background hover:bg-foreground/90' : 'hover:bg-muted'}`}
 			>
-				{index + 1}
-			</div>
+				{day}
+			</button>
 		{/each}
 	</div>
 	{#if selectedDay !== null && selectedDay !== undefined && selectedWeekDay !== null && selectedWeekDay !== undefined}
-		<div transition:slide class="space-y-xs rounded-lg bg-muted p-xs">
-			<div class="text-sm font-bold">{WEEK_DAYS[selectedWeekDay]} {selectedDay}</div>
-			{#each [] as day}
-				//
-			{/each}
+		<div transition:slide class="mt-xxs space-y-xxs rounded-lg bg-muted p-xs">
+			<div class="flex items-center justify-between text-sm font-bold">
+				<div>
+					{WEEK_DAYS[selectedWeekDay]}
+					{selectedDay}
+				</div>
+				<Button variant="ghost" size="icon-sm" onclick={closeSelectedDay}><X /></Button>
+			</div>
+			{#if selectedDayEvents !== null && selectedDayEvents !== undefined}
+				<div transition:slide class="flex w-full flex-col text-sm">
+					{#each selectedDayEvents as event}
+						<div
+							class="w-full space-x-xxs border-b bg-background p-xs first:rounded-t-sm last:rounded-b-sm last:border-b-0"
+						>
+							<span
+								class={`rounded-sm ${event.status === 'approved' ? 'bg-green-200' : 'bg-yellow-200'} px-1 py-0.5`}
+								>{formatDateOnlyTime(event.timings.startsAt)}</span
+							>
+							<span class="mr-0 space-y-xs">
+								<span class="font-bold">{event.title}</span>
+								<span class="text-muted-foreground">{event.hostOrganization.name}</span>
+							</span>
+						</div>
+					{/each}
+				</div>
+			{:else}
+				<div class="w-full rounded-sm bg-background p-xs text-sm text-muted-foreground italic">
+					No events for the day
+				</div>
+			{/if}
 		</div>
 	{/if}
 </div>
