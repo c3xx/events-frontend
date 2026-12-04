@@ -242,7 +242,12 @@
 						minValue={localNow}
 						maxValue={localNow.add({ months: 6 })}
 					/>
-					<TimePicker bind:value={startTime} minValue={new Time(localNow.hour, localNow.minute)} />
+					<TimePicker
+						bind:value={startTime}
+						minValue={startDate != null && localNow.compare(startDate) > 0
+							? new Time(localNow.hour, localNow.minute)
+							: undefined}
+					/>
 				</div>
 			</div>
 			<div class="flex flex-col gap-1 text-sm max-sm:w-full">
@@ -253,7 +258,12 @@
 						minValue={localNow}
 						maxValue={localNow.add({ months: 6 })}
 					/>
-					<TimePicker bind:value={endTime} minValue={new Time(localNow.hour, localNow.minute)} />
+					<TimePicker
+						bind:value={endTime}
+						minValue={startDate != null && localNow.compare(startDate) > 0
+							? new Time(localNow.hour, localNow.minute)
+							: undefined}
+					/>
 				</div>
 			</div>
 		</div>
