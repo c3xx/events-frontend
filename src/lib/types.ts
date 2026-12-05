@@ -854,3 +854,83 @@ export type NotificationDataType = {
 		};
 	};
 };
+
+export type DashboardBodyResponseType = {
+	statistics: {
+		approvedEvents: number;
+		pendingEventApprovals: number;
+		// pendingReports: number; // useless stat.
+	} | null;
+
+	pendingEvents:
+		| {
+				id: number;
+				title: string;
+				type: { id: number; name: string };
+				category: { id: number; name: string };
+				organizers: {
+					id: number;
+					name: string;
+				}[];
+				parentEvent: {
+					id: number;
+					title: string;
+				} | null;
+				steps: {
+					status:
+						| 'pending'
+						| 'active'
+						| 'completed'
+						| 'skipped'
+						| 'blocked'
+						| 'denied'
+						| 'overridden';
+					name: string; // could show as hover info
+					pendingAssignments: {
+						id: number;
+						user: { id: number; fullName: string };
+					};
+				}[];
+		  }[]
+		| null;
+
+	upcomingEvents:
+		| {
+				id: number;
+				title: string;
+				parentEvent: {
+					id: number;
+					title: string;
+				} | null;
+				type: { id: number; name: string };
+				category: { id: number; name: string };
+				startsAt: string;
+				endsAt: string;
+				organizers: {
+					id: number;
+					name: string;
+				}[];
+				venueAllotments: {
+					id: number;
+					venue: {
+						id: number;
+						name: string;
+					};
+				}[];
+		  }[]
+		| null;
+
+	pendingReports:
+		| {
+				id: number;
+				title: string;
+				type: { id: number; name: string };
+				category: { id: number; name: string };
+				organizers: {
+					id: number;
+					name: string;
+				}[];
+				completed_at: string;
+		  }[]
+		| null;
+};

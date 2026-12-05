@@ -1,0 +1,104 @@
+<script lang="ts">
+	import type { DashboardBodyResponseType, LoadedData } from '$lib/types';
+	import { formatDateDayAndMonth, formatDateOnlyTime } from '$lib/helpers';
+	import Skeleton from '$lib/components/ui/skeleton/skeleton.svelte';
+	import { MapPin, UsersRound } from '@lucide/svelte';
+	import Separator from '$lib/components/ui/separator/separator.svelte';
+	import ShapeAvatarSvg from '../shape-avatar-svg.svelte';
+
+	let { dashboardData }: { dashboardData: LoadedData<DashboardBodyResponseType> } = $props();
+</script>
+
+<section class="flex flex-col gap-xs" aria-label="Recently Completed Events">
+	<h2 class="text-xl font-bold">Upcoming Events</h2>
+	{#if dashboardData.state === 'pending'}
+		<div class="flex flex-col gap-3">
+			{#each Array.from({ length: 3 }) as _, i (i)}
+				<Skeleton class="h-10 w-full" />
+			{/each}
+		</div>
+	{:else if dashboardData.state === 'failed'}
+		<p class="text-sm text-muted-foreground">{dashboardData.message}</p>
+	{:else if dashboardData.data.upcomingEvents === null}
+		<div class="flex items-center justify-center rounded-lg border border-dashed p-8">
+			<p class="text-sm text-muted-foreground">Events unavailable</p>
+		</div>
+	{:else if dashboardData.data.upcomingEvents.length === 0}
+		<div class="flex items-center justify-center rounded-lg border border-dashed p-8">
+			<p class="text-sm text-muted-foreground">No events to be shown here</p>
+		</div>
+	{:else}
+		{@const events = dashboardData.data.upcomingEvents}
+		<div class="">
+			{#each events as event}
+				<div
+					class="flex gap-x-sm gap-y-6 border-x border-b p-xs first:rounded-t-lg first:border-t last:rounded-b-lg max-lg:flex-col sm:justify-between"
+				>
+					<div class="flex items-center gap-sm">
+						{#if event.organizers.length === 1}
+							<div class="flex h-8 w-8 items-center justify-center">
+								<ShapeAvatarSvg seed={event.organizers[0].name} size={30} class="rounded-full" />
+							</div>
+						{:else if event.organizers.length > 1}
+							<div class="relative h-8 w-8">
+								<ShapeAvatarSvg
+									seed={event.organizers[0].name}
+									size={20}
+									class="absolute top-1/2 left-1/2 z-30 -translate-x-2/3 -translate-y-2/3 rounded-full border"
+								/>
+								<ShapeAvatarSvg
+									seed={event.organizers[1].name}
+									size={20}
+									class="absolute top-1/2 left-1/2 z-20 -translate-x-1/3 -translate-y-1/3 rounded-full opacity-70"
+								/>
+							</div>
+						{/if}
+						<div class="flex flex-col">
+							<span class="text-md font-bold">{event.title}</span>
+							<div class="flex items-center gap-xxxs text-xs text-foreground/80">
+								<UsersRound size={15} />
+								{#each event.organizers as organizer, i}
+									<span>{organizer.name}</span>
+									{#if i !== event.organizers.length - 1}
+										<span>,</span>
+									{/if}
+								{/each}
+							</div>
+							<div class="flex items-center gap-xxxs text-xs text-muted-foreground">
+								<MapPin size={15} />
+								{#each event.venueAllotments as venue, i}
+									<span>{venue.venue.name}</span>
+									{#if i !== event.venueAllotments.length - 1}
+										<span>,</span>
+									{/if}
+								{/each}
+							</div>
+						</div>
+					</div>
+					<div class="flex gap-xs text-xs max-lg:items-center">
+						<div class="flex shrink-0 flex-col gap-xxxs whitespace-nowrap">
+							<span class="text-muted-foreground">STARTS</span>
+							<span
+								>{formatDateDayAndMonth(event.startsAt)}, {formatDateOnlyTime(event.startsAt)}</span
+							>
+						</div>
+						<div class="relative flex min-w-12 flex-1 items-center lg:w-20 lg:flex-none">
+							<div
+								class="absolute top-1/2 left-1/2 z-30 -translate-x-1/2 -translate-y-1/2 rounded-lg bg-foreground/80 px-1 py-0.5 text-[10px] text-background"
+							>
+								2 hrs
+							</div>
+							<Separator
+								class="absolute top-1/2 h-0 w-full -translate-y-1/2 border-t border-dashed border-muted-foreground bg-transparent"
+							/>
+						</div>
+						<div class="flex shrink-0 flex-col gap-xxxs whitespace-nowrap">
+							<span class="text-muted-foreground">ENDS</span>
+							<span>{formatDateDayAndMonth(event.endsAt)}, {formatDateOnlyTime(event.endsAt)}</span>
+						</div>
+					</div>
+				</div>
+			{/each}
+		</div>
+	{/if}
+</section>
