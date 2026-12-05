@@ -139,7 +139,7 @@
 						{
 							id: 1,
 							category: { id: 1, name: 'hchdbc' },
-							endsAt: '2026-12-06 05:30:00+00',
+							endsAt: '2026-12-08 05:45:00+00',
 							organizers: [{ id: 1, name: 'Coding Club' }],
 							parentEvent: { id: 3, title: 'Athena' },
 							startsAt: '2026-12-06 04:30:00+00',

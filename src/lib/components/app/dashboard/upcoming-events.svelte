@@ -17,13 +17,21 @@
 		const hours = Math.floor((totalMinutes % (24 * 60)) / 60);
 		const minutes = totalMinutes % 60;
 
-		const parts: string[] = [];
-
-		if (days) parts.push(`${days}d`);
-		if (hours) parts.push(`${hours}h`);
-		if (minutes) parts.push(`${minutes}m`);
-
-		return parts.join(' ') || '0m';
+		if (days) {
+			if (hours && hours >= 12) {
+				return `${days + 1}d`;
+			} else {
+				return `${days}d`;
+			}
+		}
+		if (hours) {
+			if (minutes && minutes >= 30) {
+				return `${hours + 1}h`;
+			} else {
+				return `${hours}h`;
+			}
+		}
+		return `${minutes}m`;
 	}
 </script>
 
@@ -112,12 +120,12 @@
 						</div>
 						<div class="relative flex min-w-12 flex-1 items-center lg:w-20 lg:flex-none">
 							<div
-								class="absolute top-1/2 left-1/2 z-30 -translate-x-1/2 -translate-y-1/2 rounded-lg bg-foreground/80 px-1 py-0.5 text-[10px] text-background"
+								class="absolute top-1/2 left-1/2 z-30 -translate-x-1/2 -translate-y-1/2 rounded-full bg-secondary-foreground px-1 py-0.5 text-center text-[10px] font-bold text-background"
 							>
 								{getDuration(event.startsAt, event.endsAt)}
 							</div>
 							<Separator
-								class="absolute top-1/2 h-0 w-full -translate-y-1/2 border-t border-dashed border-muted-foreground bg-transparent"
+								class="absolute top-1/2 z-20 h-0 w-full -translate-y-1/2 border-t border-dashed border-muted-foreground bg-transparent"
 							/>
 						</div>
 						<div class="flex shrink-0 flex-col gap-xxxs whitespace-nowrap">
