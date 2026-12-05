@@ -27,7 +27,7 @@
 	}
 </script>
 
-<section class="flex flex-col gap-xs" aria-label="Recently Completed Events">
+<section class="flex flex-col gap-xs" aria-label="Upcoming Events">
 	<h2 class="text-xl font-bold">Upcoming Events</h2>
 	{#if dashboardData.state === 'pending'}
 		<div class="flex flex-col gap-3">
@@ -76,7 +76,13 @@
 							</div>
 						{/if}
 						<div class="flex flex-col">
-							<span class="text-md font-bold">{event.title}</span>
+							<span class="text-md font-bold"
+								>{event.title}
+								{#if event.parentEvent !== null}<span class="font-normal text-muted-foreground"
+										>{event.parentEvent.title}</span
+									>
+								{/if}</span
+							>
 							<div class="flex items-center gap-xxxs text-xs text-foreground/80">
 								<UsersRound size={15} />
 								{#each event.organizers as organizer, i}

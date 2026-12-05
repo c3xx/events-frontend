@@ -6,6 +6,7 @@
 	import { onMount } from 'svelte';
 	import { loadDashboardData } from '$lib/api/me/dashboard';
 	import UpcomingEvents from '$lib/components/app/dashboard/upcoming-events.svelte';
+	import EventApprovalStatus from '$lib/components/app/dashboard/event-approval-status.svelte';
 
 	let dashboardData = $state<LoadedData<DashboardBodyResponseType>>({
 		state: 'pending',
@@ -21,7 +22,118 @@
 						approvedEvents: 2,
 						pendingEventApprovals: 3
 					},
-					pendingEvents: [],
+					pendingEvents: [
+						{
+							id: 1,
+							category: { id: 2, name: 'sdsd' },
+							organizers: [
+								{ id: 2, name: 'Coding Club' },
+								{ id: 3, name: 'ACM' }
+							],
+							parentEvent: { id: 2, title: 'Athena' },
+							steps: [
+								{
+									name: 'sas',
+									pendingAssignments: [],
+									status: 'completed'
+								},
+								{
+									name: 'sadsdds',
+									pendingAssignments: [],
+									status: 'completed'
+								},
+								{
+									name: 'sadsdds',
+									pendingAssignments: [
+										{
+											id: 2,
+											user: { id: 2, fullName: 'Jim' }
+										},
+										{
+											id: 3,
+											user: { id: 2, fullName: 'Jack' }
+										}
+									],
+									status: 'active'
+								},
+								{
+									name: 'sadsdds',
+									pendingAssignments: [
+										{
+											id: 2,
+											user: { id: 2, fullName: 'Jim' }
+										},
+										{
+											id: 3,
+											user: { id: 2, fullName: 'Jack' }
+										},
+										{
+											id: 4,
+											user: { id: 2, fullName: 'Jack' }
+										}
+									],
+									status: 'pending'
+								}
+							],
+							title: 'Event Name',
+							type: { id: 23, name: 'sdsdsd' }
+						},
+						{
+							id: 2,
+							category: { id: 2, name: 'sdsd' },
+							organizers: [
+								{ id: 2, name: 'Coding Club' },
+								{ id: 3, name: 'ACM' }
+							],
+							parentEvent: { id: 2, title: 'Athena' },
+							steps: [
+								{
+									name: 'sas',
+									pendingAssignments: [],
+									status: 'completed'
+								},
+								{
+									name: 'sadsdds',
+									pendingAssignments: [],
+									status: 'completed'
+								},
+								{
+									name: 'sadsdds',
+									pendingAssignments: [
+										{
+											id: 2,
+											user: { id: 2, fullName: 'Jim' }
+										},
+										{
+											id: 3,
+											user: { id: 2, fullName: 'Jack' }
+										}
+									],
+									status: 'active'
+								},
+								{
+									name: 'sadsdds',
+									pendingAssignments: [
+										{
+											id: 2,
+											user: { id: 2, fullName: 'Jim' }
+										},
+										{
+											id: 3,
+											user: { id: 2, fullName: 'Jack' }
+										},
+										{
+											id: 4,
+											user: { id: 2, fullName: 'Jack' }
+										}
+									],
+									status: 'pending'
+								}
+							],
+							title: 'Event Name',
+							type: { id: 23, name: 'sdsdsd' }
+						}
+					],
 					pendingReports: [],
 					upcomingEvents: [
 						{
@@ -29,7 +141,7 @@
 							category: { id: 1, name: 'hchdbc' },
 							endsAt: '2026-12-06 05:30:00+00',
 							organizers: [{ id: 1, name: 'Coding Club' }],
-							parentEvent: null,
+							parentEvent: { id: 3, title: 'Athena' },
 							startsAt: '2026-12-06 04:30:00+00',
 							title: 'sdsdsdsd',
 							type: { id: 2, name: 'sdsds' },
@@ -68,6 +180,7 @@
 		<div class="flex flex-1 justify-center">
 			<div class="flex max-w-prose flex-1 flex-col gap-r-pad">
 				<!-- Place the necessary widgets here -->
+				<EventApprovalStatus {dashboardData} />
 				<ApproverStatistics {dashboardData} />
 				<UpcomingEvents {dashboardData} />
 			</div>

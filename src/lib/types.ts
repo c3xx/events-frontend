@@ -889,7 +889,7 @@ export type DashboardBodyResponseType = {
 					pendingAssignments: {
 						id: number;
 						user: { id: number; fullName: string };
-					};
+					}[];
 				}[];
 		  }[]
 		| null;
