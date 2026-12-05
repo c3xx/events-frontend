@@ -12,8 +12,6 @@
 	import NotificationsPannel from '$lib/components/app/dashboard/notifications-pannel.svelte';
 	import DateNotificationsBanner from '$lib/components/app/dashboard/date-notifications-banner.svelte';
 	import DashboardSidebar from '$lib/components/app/dashboard/dashboard-sidebar.svelte';
-	import UpcomingEvents from '$lib/components/app/dashboard/upcoming-events.svelte';
-	import Statistics from '$lib/components/app/dashboard/statistics.svelte';
 
 	// let approvalEvents = $state<LoadedData<PendingApprovalEvent[]>>({
 	// 	state: 'pending',
@@ -150,8 +148,6 @@
 		<div class="w-full">
 			<div class="sm:hidden"><DateNotificationsBanner /></div>
 			<!-- Place the necessary widgets here -->
-			<UpcomingEvents />
-			<Statistics />
 		</div>
 		<div class="w-full max-w-80 max-sm:hidden"><DashboardSidebar /></div>
 	</div>
