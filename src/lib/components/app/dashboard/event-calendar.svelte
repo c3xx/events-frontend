@@ -220,12 +220,13 @@
 			</button>
 		{/each}
 	</div>
-	{#if selectedDay !== null && selectedDay !== undefined && selectedWeekDay !== null && selectedWeekDay !== undefined}
+	{#if selectedDay !== null && selectedDay !== undefined && selectedWeekDay !== null && selectedWeekDay !== undefined && selectedMonth !== null && selectedMonth !== undefined}
 		<div transition:slide class="mt-xxs space-y-xxs rounded-lg bg-muted p-xs">
 			<div class="flex items-center justify-between text-sm font-bold">
 				<div>
-					{WEEK_DAYS[selectedWeekDay]}
+					{WEEK_DAYS[selectedWeekDay] + ','}
 					{selectedDay}
+					{MONTHS[selectedMonth - 1].substring(0, 3)}
 				</div>
 				<Button variant="ghost" size="icon-sm" onclick={closeSelectedDay}><X /></Button>
 			</div>
