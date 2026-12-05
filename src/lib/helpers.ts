@@ -1,7 +1,7 @@
 import { goto } from '$app/navigation';
 import { ROUTE_PERMISSIONS, UNPROTECTED_ROUTES } from './constants';
 import { authInfo } from './global/auth.svelte';
-import type { PermissionCode } from './types';
+import type { UserPermissionCode } from './types';
 
 export function formatDate(dateStr: string) {
 	return new Date(dateStr).toLocaleString('en-IN', {
@@ -35,6 +35,16 @@ export function getDaysInMonth(year: number, month: number) {
 	return new Date(year, month, 0).getDate();
 }
 
+export function getDaysInPrevMonth(year: number, month: number) {
+	if (month == 1) {
+		year--;
+		month = 12;
+	} else {
+		month--;
+	}
+	return new Date(year, month, 0).getDate();
+}
+
 export function canAccessRoute(route: string): boolean {
 	if (UNPROTECTED_ROUTES.includes(route)) return true;
 	const user = authInfo.get();
@@ -53,7 +63,7 @@ export function canAccessRoute(route: string): boolean {
 	);
 }
 
-export function permissionGrantedSomewhere(permission: PermissionCode): boolean {
+export function permissionGrantedSomewhere(permission: UserPermissionCode): boolean {
 	const user = authInfo.get();
 	if (!user) return false;
 	if (user.type === 'admin') return true;
@@ -64,7 +74,7 @@ export function permissionGrantedSomewhere(permission: PermissionCode): boolean 
 
 export function permissionGrantedUnderEntity(
 	entityId: number,
-	permission: PermissionCode
+	permission: UserPermissionCode
 ): boolean {
 	const user = authInfo.get();
 	if (!user) return false;

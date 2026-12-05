@@ -15,6 +15,7 @@
 	} from '$lib/types';
 	import Checkbox from '../ui/checkbox/checkbox.svelte';
 	import SideSheet from './side-sheet.svelte';
+	import { LoaderIcon } from '@lucide/svelte';
 
 	let {
 		open = $bindable(false),
@@ -29,6 +30,7 @@
 	} = $props();
 
 	let errorText = $state('');
+	let saving = $state(false);
 
 	let permissionSet = $state<LoadedData<PermissionType[]>>({
 		state: 'pending',
@@ -44,6 +46,8 @@
 	let saveDisabled = $state(true);
 
 	async function handleSubmit(e: SubmitEvent) {
+		saving = true;
+
 		e.preventDefault();
 		let resList: number[] = [];
 		Object.entries(permissionWithScope).forEach(([scope, value]) => {
@@ -66,6 +70,8 @@
 			}
 		} catch (err: any) {
 			errorText = err.message;
+		} finally {
+			saving = false;
 		}
 	}
 
@@ -94,7 +100,7 @@
 			try {
 				permissionSet = {
 					state: 'success',
-					data: await loadPermissions()
+					data: await loadPermissions({ type: 'user' })
 				};
 				try {
 					rolePermissionSet = {
@@ -162,7 +168,7 @@
 				{:else if permissionSet.state === 'success' && rolePermissionSet.state === 'success'}
 					{#each Object.keys(permissionWithScope) as scope}
 						<div class="flex flex-col border-b border-muted-foreground p-xs last:border-0">
-							<div class="flex items-center gap-x-xxs font-medium">
+							<label class="flex items-center gap-x-xxs font-medium">
 								<Checkbox
 									onCheckedChange={(value) => {
 										if (saveDisabled) saveDisabled = false;
@@ -173,11 +179,11 @@
 									class="border-muted-foreground"
 								/>
 								<p>{scope}</p>
-							</div>
+							</label>
 							<div class="mt-2 ml-6">
 								{#each permissionWithScope[scope] as childPerm}
 									<div class="flex flex-col">
-										<div class="flex items-center gap-x-xxs">
+										<label class="flex items-center gap-x-xxs">
 											<Checkbox
 												onCheckedChange={(value) => {
 													if (saveDisabled) saveDisabled = false;
@@ -186,7 +192,7 @@
 												class="border-muted-foreground"
 											/>
 											<p>{childPerm.title}</p>
-										</div>
+										</label>
 										<p class="ml-6 text-muted-foreground">{childPerm.description}</p>
 									</div>
 								{/each}
@@ -202,8 +208,14 @@
 				{/if}
 			</div>
 		</div>
-		<Sheet.Footer class="sticky bottom-0 z-30 bg-background px-0 py-xs">
-			<Button disabled={saveDisabled} type="submit">Save changes</Button>
+		<Sheet.Footer class="sticky bottom-0 z-30 bg-background p-0">
+			<Button disabled={saving || saveDisabled} type="submit">
+				{#if saving}
+					<LoaderIcon class="animate-spin" /> Saving changes...
+				{:else}
+					Save changes
+				{/if}
+			</Button>
 			<Sheet.Close class={buttonVariants({ variant: 'outline' })}>Close</Sheet.Close>
 		</Sheet.Footer>
 	</form>

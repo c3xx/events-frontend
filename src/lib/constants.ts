@@ -1,5 +1,10 @@
 import type { page } from '$app/state';
-import type { Event, EventOrganizerInvitation, PermissionCode, WorkflowInstance } from './types';
+import type {
+	Event,
+	EventOrganizerInvitation,
+	UserPermissionCode,
+	WorkflowInstance
+} from './types';
 
 export const UNPROTECTED_API_ROUTES = [
 	'/auth/login',
@@ -24,26 +29,12 @@ export const UNPROTECTED_ROUTE_IDS: (typeof page.route.id)[] = [
 	'/(unauth)/set-password'
 ];
 
-export const ROUTE_PERMISSIONS: Record<string, PermissionCode[]> = {
+export const ROUTE_PERMISSIONS: Record<string, UserPermissionCode[]> = {
 	'/users': ['user:create'],
-	'/events': [
-		'event:allot_venue',
-		'event:manage',
-		'event:view_all',
-		'event:view_all_confirmed',
-		'event:view_all_non_draft',
-		'event:view_own'
-	],
+	'/events': ['event:manage', 'event:view_own'],
 	'/venues': ['venue:add_member', 'venue:create', 'venue:modify_facilities'],
 	'/organizations': ['organization:add_member', 'organization:create'],
-	'/upcoming': [
-		'event:allot_venue',
-		'event:manage',
-		'event:view_all',
-		'event:view_all_confirmed',
-		'event:view_all_non_draft',
-		'event:view_own'
-	] // change later
+	'/upcoming': ['event:manage', 'event:view_own'] // change later
 } as const;
 
 export const eventStatusColors: Record<Event['status'], string> = {
@@ -158,18 +149,26 @@ export const MONTHS_SHORT = [
 
 //dashboard
 export const MONTHS = [
-		'January',
-		'February',
-		'March',
-		'April',
-		'May',
-		'June',
-		'July',
-		'August',
-		'September',
-		'October',
-		'November',
-		'December'
-	];
+	'January',
+	'February',
+	'March',
+	'April',
+	'May',
+	'June',
+	'July',
+	'August',
+	'September',
+	'October',
+	'November',
+	'December'
+];
 
-export const WEEK_DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+export const WEEK_DAYS = [
+	'Sunday',
+	'Monday',
+	'Tuesday',
+	'Wednesday',
+	'Thursday',
+	'Friday',
+	'Saturday'
+];

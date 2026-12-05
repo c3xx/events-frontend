@@ -118,6 +118,7 @@
 				class="w-full"
 				bind:value={organization}
 				loadFn={loadOrgs}
+				labelFn={(organization) => `${organization.name} (${organization.type.name})`}
 			/>
 		</div>
 

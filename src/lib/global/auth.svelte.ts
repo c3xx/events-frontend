@@ -26,15 +26,7 @@ export const authInfo = {
 		if (
 			memberships.some((m) =>
 				m.roles.some((r) =>
-					r.permissions.some(
-						(p) =>
-							p === 'event:allot_venue' ||
-							p === 'event:manage' ||
-							p === 'event:view_all' ||
-							p === 'event:view_all_confirmed' ||
-							p === 'event:view_all_non_draft' ||
-							p === 'event:view_own'
-					)
+					r.permissions.some((p) => p === 'event:manage' || p === 'event:view_own')
 				)
 			)
 		)

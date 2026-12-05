@@ -1,8 +1,13 @@
 <script lang="ts">
 	import Button, { buttonVariants } from '$lib/components/ui/button/button.svelte';
-	import Input from '$lib/components/ui/input/input.svelte';
+	import type {
+		CreateEventData,
+		EventCategory,
+		EventType,
+		LoadedData,
+		ParentableEvent
+	} from '$lib/types';
 	import {
-		BadgeQuestionMark,
 		Blend,
 		Check,
 		ChevronDown,
@@ -11,46 +16,42 @@
 		Link,
 		Loader,
 		MapPin,
-		Plus,
 		Save,
-		Skull,
-		TriangleAlert,
 		Unlink
 	} from '@lucide/svelte';
-	import type {
-		CreateEventData,
-		EventCategory,
-		EventType,
-		LoadedData,
-		Organization,
-		ParentableEvent
-	} from '$lib/types';
 
-	import { onMount } from 'svelte';
-	import { loadOrgs } from '$lib/api/organizations';
-	import { loadEventTypes } from '$lib/api/event-types';
-	import { loadEventCategories } from '$lib/api/event-categories';
-	import { createEvent, loadParentableEvents } from '$lib/api/events';
-	import { authInfo } from '$lib/global/auth.svelte';
 	import { goto } from '$app/navigation';
-	import SelectButton from '$lib/components/app/select-button.svelte';
-	import { nav } from '../../header.svelte';
-	import * as Popover from '$lib/components/ui/popover/index';
-	import ShapeAvatarSvg from '$lib/components/app/shape-avatar-svg.svelte';
+	import { loadEventCategories } from '$lib/api/event-categories';
+	import { loadEventTypes } from '$lib/api/event-types';
+	import { createEvent } from '$lib/api/events';
 	import { loadEventCreatableOrganizations } from '$lib/api/me/me';
 	import DatePicker from '$lib/components/app/date-picker.svelte';
-	import type { CalendarDate } from '@internationalized/date';
+	import ShapeAvatarSvg from '$lib/components/app/shape-avatar-svg.svelte';
 	import TimePicker from '$lib/components/app/time-picker.svelte';
+	import * as Popover from '$lib/components/ui/popover/index';
+	import {
+		getLocalTimeZone,
+		now,
+		Time,
+		toCalendarDate,
+		type CalendarDate
+	} from '@internationalized/date';
+	import { onMount } from 'svelte';
+	import { nav } from '../../header.svelte';
 	import ParentEventSelectionPopup from './parent-event-selection-popup.svelte';
+
+	let localTimezone = getLocalTimeZone();
+	let localNow = now(localTimezone);
+	let localCalendarDate = toCalendarDate(localNow);
 
 	let organizationId = $state<number | null>(null);
 	let title = $state('');
 	let expectedParticipants = $state<number>(0);
 	let requestDetails = $state('');
-	let startDate: CalendarDate | undefined = $state(undefined);
+	let startDate: CalendarDate | undefined = $state(localCalendarDate.add({ days: 3 }));
 	let startTime: string = $state('10:00');
-	let endDate: CalendarDate | undefined = $state(undefined);
-	let endTime: string = $state('10:00');
+	let endDate: CalendarDate | undefined = $state(localCalendarDate.add({ days: 3 }));
+	let endTime: string = $state('16:00');
 	let activeEventType: EventType | null = $state(null);
 	let activeEventCategory: EventCategory | null = $state(null);
 	let parentEventsPopupOpen = $state(false);
@@ -236,15 +237,33 @@
 			<div class="flex flex-col gap-1 text-sm max-sm:w-full">
 				Start Date
 				<div class="flex flex-col">
-					<DatePicker bind:value={startDate} />
-					<TimePicker bind:value={startTime} />
+					<DatePicker
+						bind:value={startDate}
+						minValue={localNow}
+						maxValue={localNow.add({ months: 6 })}
+					/>
+					<TimePicker
+						bind:value={startTime}
+						minValue={startDate != null && localNow.compare(startDate) > 0
+							? new Time(localNow.hour, localNow.minute)
+							: undefined}
+					/>
 				</div>
 			</div>
 			<div class="flex flex-col gap-1 text-sm max-sm:w-full">
 				End Date
 				<div class="flex flex-col">
-					<DatePicker bind:value={endDate} />
-					<TimePicker bind:value={endTime} />
+					<DatePicker
+						bind:value={endDate}
+						minValue={localNow}
+						maxValue={localNow.add({ months: 6 })}
+					/>
+					<TimePicker
+						bind:value={endTime}
+						minValue={startDate != null && localNow.compare(startDate) > 0
+							? new Time(localNow.hour, localNow.minute)
+							: undefined}
+					/>
 				</div>
 			</div>
 		</div>

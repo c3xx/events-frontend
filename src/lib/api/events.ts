@@ -1,16 +1,27 @@
+import { api } from '$lib/api';
 import type {
 	ApiResponse,
 	CreateEventData,
+	CreateVenueAllotmentData,
 	Event,
-	ParentableEvent,
 	EventDetail,
-	UpdateEventData,
-	CreateVenueAllotmentData
+	EventVenueCandidate,
+	ParentableEvent
 } from '$lib/types';
-import { api } from '$lib/api';
 
 export async function loadEvents() {
 	const res = await api.get('events').json<ApiResponse<Event[]>>();
+	if (res.success) {
+		return res.data;
+	} else {
+		throw new Error(res.message);
+	}
+}
+
+export async function loadEventVenueCandidates(eventId: number) {
+	const res = await api
+		.get(`events/${eventId}/venue-candidates`)
+		.json<ApiResponse<EventVenueCandidate[]>>();
 	if (res.success) {
 		return res.data;
 	} else {

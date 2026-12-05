@@ -3,8 +3,19 @@
 	import Input from '../ui/input/input.svelte';
 	import { buttonVariants } from '../ui/button';
 	import { Clock } from '@lucide/svelte';
+	import { Time } from '@internationalized/date';
 
-	let { value = $bindable(), class: className }: { value: string; class?: ClassValue } = $props();
+	let {
+		value = $bindable(),
+		class: className,
+		minValue,
+		maxValue
+	}: {
+		value: string;
+		class?: ClassValue;
+		minValue?: Time;
+		maxValue?: Time;
+	} = $props();
 </script>
 
 <div
@@ -23,6 +34,8 @@
 		class={[
 			'appearance-none border-none bg-transparent p-0 text-sm shadow-none focus:outline-none focus-visible:ring-0 [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none'
 		]}
+		min={minValue == null ? undefined : minValue.toString()}
+		max={maxValue == null ? undefined : maxValue.toString()}
 	/>
 	<Clock />
 </div>
