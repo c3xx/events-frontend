@@ -7,6 +7,24 @@
 	import ShapeAvatarSvg from '../shape-avatar-svg.svelte';
 
 	let { dashboardData }: { dashboardData: LoadedData<DashboardBodyResponseType> } = $props();
+
+	function getDuration(start: string, end: string): string {
+		const diff = new Date(end).getTime() - new Date(start).getTime();
+
+		const totalMinutes = Math.floor(diff / (1000 * 60));
+
+		const days = Math.floor(totalMinutes / (24 * 60));
+		const hours = Math.floor((totalMinutes % (24 * 60)) / 60);
+		const minutes = totalMinutes % 60;
+
+		const parts: string[] = [];
+
+		if (days) parts.push(`${days}d`);
+		if (hours) parts.push(`${hours}h`);
+		if (minutes) parts.push(`${minutes}m`);
+
+		return parts.join(' ') || '0m';
+	}
 </script>
 
 <section class="flex flex-col gap-xs" aria-label="Recently Completed Events">
@@ -37,19 +55,23 @@
 					<div class="flex items-center gap-sm">
 						{#if event.organizers.length === 1}
 							<div class="flex h-8 w-8 items-center justify-center">
-								<ShapeAvatarSvg seed={event.organizers[0].name} size={30} class="rounded-full" />
+								<ShapeAvatarSvg
+									seed={event.organizers[0].name}
+									size={30}
+									class="rounded-full shadow-md/30"
+								/>
 							</div>
 						{:else if event.organizers.length > 1}
 							<div class="relative h-8 w-8">
 								<ShapeAvatarSvg
 									seed={event.organizers[0].name}
 									size={20}
-									class="absolute top-1/2 left-1/2 z-30 -translate-x-2/3 -translate-y-2/3 rounded-full border"
+									class="absolute top-1/2 left-1/2 z-30 -translate-x-2/3 -translate-y-2/3 rounded-full shadow-md/30"
 								/>
 								<ShapeAvatarSvg
 									seed={event.organizers[1].name}
 									size={20}
-									class="absolute top-1/2 left-1/2 z-20 -translate-x-1/3 -translate-y-1/3 rounded-full opacity-70"
+									class="absolute top-1/2 left-1/2 z-20 -translate-x-1/3 -translate-y-1/3 rounded-full shadow-sm/50"
 								/>
 							</div>
 						{/if}
@@ -86,7 +108,7 @@
 							<div
 								class="absolute top-1/2 left-1/2 z-30 -translate-x-1/2 -translate-y-1/2 rounded-lg bg-foreground/80 px-1 py-0.5 text-[10px] text-background"
 							>
-								2 hrs
+								{getDuration(event.startsAt, event.endsAt)}
 							</div>
 							<Separator
 								class="absolute top-1/2 h-0 w-full -translate-y-1/2 border-t border-dashed border-muted-foreground bg-transparent"
