@@ -99,16 +99,25 @@
 					message: 'Loading events of this month'
 				};
 				closeSelectedDay();
-				const startDate = new Date(activeYear, activeMonthNumeric - 1, 1);
+				let month: number, year: number, day: number;
+				if (dayOffset > 0) {
+					month = activeMonthNumeric - 1 === 0 ? 11 : activeMonthNumeric - 1;
+					year = activeMonthNumeric - 1 === 0 ? activeYear - 1 : activeYear;
+					day = daysInPrevMonthYear - dayOffset + 1;
+				} else {
+					month = activeMonthNumeric;
+					year = activeYear;
+					day = 1;
+				}
+				const startDate = new Date(year, month - 1, day);
 				activeMonthEvents = {
 					state: 'success',
 					data: await loadCalculatedCalendarEvents({
 						start: startDate,
-						next: daysInActiveMonthYear,
+						next: 42,
 						status: ['approved', 'pending']
 					})
 				};
-				// console.log(activeMonthEvents.data);
 			} catch (err: any) {
 				activeMonthEvents = {
 					state: 'failed',
