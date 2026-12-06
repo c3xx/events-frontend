@@ -58,8 +58,7 @@
 				<Popover.Trigger
 					class={buttonVariants({
 						variant: 'ghost',
-						size: 'icon-sm',
-						class: 'has-[>svg]:p-0 sm:w-min'
+						size: 'icon'
 					})}
 				>
 					<Plus />
@@ -92,8 +91,7 @@
 
 			<Button
 				variant="ghost"
-				size="icon-sm"
-				class="has-[>svg]:p-0 sm:w-min"
+				size="icon"
 				onclick={() => {
 					invitationHistoryPopupOpen = true;
 				}}

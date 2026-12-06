@@ -79,24 +79,29 @@
 		<Dialog.Trigger class={buttonVariants({ variant: 'ghost', size: 'icon' })}>
 			<X class="inline size-4" />
 		</Dialog.Trigger>
-		<Dialog.Content class="flex max-h-[80vh] flex-col p-3">
-			<Dialog.Header>
-				<Dialog.Title>Unassign facility from event?</Dialog.Title>
-				<!-- <Dialog.Description>Are you sure you want to remove?</Dialog.Description> -->
-			</Dialog.Header>
-
-			<div class="my-4 flex min-h-0 flex-col space-y-2">
-				<div class="overflow-y-scroll rounded-sm border p-2">
+		<Dialog.Content class="flex flex-col gap-2.5 overflow-hidden rounded-lg p-r-pad sm:max-w-lg">
+			<p class="mt-1 text-sm font-bold">Unassign facility from event?</p>
+			<div class="flex min-w-60 flex-col gap-2.5 py-2">
+				<p class="text-sm leading-5">
 					Are you sure you want to remove <b>{facilityAssignment.facility.name}</b> from the event
 					<b>{event.title}</b>?
-				</div>
+				</p>
 			</div>
-
-			<Dialog.Footer>
-				<Dialog.Close class={buttonVariants({ variant: 'outline' })}>Cancel</Dialog.Close>
+			<div class="flex w-full gap-2.5 text-sm sm:flex-row">
+				<Button
+					onclick={() => {
+						open = false;
+					}}
+					variant="secondary"
+					class="flex-1 border"
+				>
+					Cancel
+				</Button>
+				<!-- <Dialog.Close class={buttonVariants({ variant: 'outline' })}>Cancel</Dialog.Close> -->
 				<Button
 					variant="destructive"
 					disabled={removingFacility}
+					class="flex-1"
 					onclick={async () => {
 						if (removingFacility) return;
 						removingFacility = true;
@@ -112,7 +117,7 @@
 						}
 					}}>Yes, remove</Button
 				>
-			</Dialog.Footer>
+			</div>
 		</Dialog.Content>
 	</Dialog.Root>
 {/if}

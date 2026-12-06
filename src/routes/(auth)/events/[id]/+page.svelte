@@ -26,6 +26,7 @@
 	import * as Tooltip from '$lib/components/ui/tooltip/index';
 	import FacilityAssignmentPopup from './facilities/facility-assignment-popup.svelte';
 	import FacilityAssignmentDeletionPopup from './facilities/facility-assignment-deletion-popup.svelte';
+	import FacilitySection from './facilities/facility-section.svelte';
 
 	let event = $state<LoadedData<EventDetail>>({
 		state: 'pending',
@@ -255,33 +256,7 @@
 					event={event.data}
 					bind:allotedVenues={event.data.venueAllotments}
 				/>
-
-				<div class="space-y-2">
-					<div class="flex place-items-center justify-between">
-						<p class="text-lg font-medium">Facilities</p>
-
-						<FacilityAssignmentPopup bind:event={event.data} />
-					</div>
-
-					<div>
-						{#each event.data.facilities as facility, i}
-							<div
-								class="flex w-full place-items-center justify-between gap-4 rounded-sm border px-3 py-2"
-							>
-								<div>
-									<div class="font-medium">{facility.facility.name}</div>
-									<div class="text-sm text-muted-foreground">{facility.facility.type.name}</div>
-								</div>
-
-								<FacilityAssignmentDeletionPopup bind:event={event.data} facilityIndex={i} />
-							</div>
-						{:else}
-							<div class="flex place-items-center text-muted-foreground gap-4">
-								Nothing to show here!
-							</div>
-						{/each}
-					</div>
-				</div>
+				<FacilitySection event={event.data} bind:facilities={event.data.facilities} />
 
 				<WorkflowsSection eventId={event.data.id} activeWorkflow={latestWorkflow} bind:trigReload />
 

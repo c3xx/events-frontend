@@ -4,7 +4,7 @@
 	import { Button, buttonVariants } from '$lib/components/ui/button';
 	import * as Dialog from '$lib/components/ui/dialog';
 	import { type LoadedData, type VenueDetail } from '$lib/types';
-	import { Delete, Plus, Search, X } from '@lucide/svelte';
+	import { Delete, Plus, Search, SquareArrowRightExit, X } from '@lucide/svelte';
 	import { toast } from 'svelte-sonner';
 
 	let {
@@ -82,24 +82,29 @@
 			{facility.facility.name}
 			<X class="inline size-4" />
 		</Dialog.Trigger>
-		<Dialog.Content class="flex max-h-[80vh] flex-col p-3">
-			<Dialog.Header>
-				<Dialog.Title>Unassign facility from venue?</Dialog.Title>
-				<!-- <Dialog.Description>Are you sure you want to remove?</Dialog.Description> -->
-			</Dialog.Header>
-
-			<div class="my-4 flex min-h-0 flex-col space-y-2">
-				<div class="overflow-y-scroll rounded-sm border p-2">
+		<Dialog.Content class="flex flex-col gap-2.5 overflow-hidden rounded-lg p-r-pad sm:max-w-lg">
+			<p class="mt-1 text-sm font-bold">Unassign facility from venue?</p>
+			<div class="flex min-w-60 flex-col gap-2.5 py-2">
+				<p class="text-sm leading-5">
 					Are you sure you want to remove <b>{facility.facility.name}</b> from the allotment of
 					<b>{allotment.venue.name}</b>?
-				</div>
+				</p>
 			</div>
-
-			<Dialog.Footer>
-				<Dialog.Close class={buttonVariants({ variant: 'outline' })}>Cancel</Dialog.Close>
+			<div class="flex w-full gap-2.5 text-sm sm:flex-row">
 				<Button
+					onclick={() => {
+						open = false;
+					}}
+					size="sm"
+					variant="secondary"
+					class="flex-1 border"
+				>
+					Cancel
+				</Button>
+				<Button
+					size="sm"
 					variant="destructive"
-					disabled={removingFacility}
+					class="flex-1"
 					onclick={async () => {
 						if (removingFacility) return;
 						removingFacility = true;
@@ -115,9 +120,11 @@
 						} finally {
 							removingFacility = false;
 						}
-					}}>Yes, remove</Button
+					}}
 				>
-			</Dialog.Footer>
+					Yes, remove
+				</Button>
+			</div>
 		</Dialog.Content>
 	</Dialog.Root>
 {/if}

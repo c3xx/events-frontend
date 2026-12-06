@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { loadOrgs } from '$lib/api/organizations';
 	import ShapeAvatarSvg from '$lib/components/app/shape-avatar-svg.svelte';
+	import Button from '$lib/components/ui/button/button.svelte';
 	import * as Dialog from '$lib/components/ui/dialog/index.js';
 	import {
 		EVENT_ORGANIZER_ROLE,
@@ -85,18 +86,20 @@
 
 <Dialog.Root bind:open={isOpen}>
 	<form>
-		<Dialog.Content class="flex flex-col overflow-hidden rounded sm:max-w-lg">
-			<div class="flex flex-col gap-sm p-sm">
-				<p class="mr-5 text-lg">
+		<Dialog.Content class="flex flex-col overflow-hidden rounded-xl sm:max-w-lg">
+			<div class="flex flex-col gap-sm p-r-pad">
+				<p class="mr-5 text-sm font-bold">
 					Invite organization to be {role === 'co_host' ? 'Co-Host' : 'Resource Provider'}
 				</p>
-				<div class="flex h-10 w-full items-center gap-x-xxs rounded bg-muted p-xxs">
+				<div
+					class="flex h-10 w-full items-center gap-x-xxs rounded-lg border border-foreground p-xxs text-sm"
+				>
 					<Search class="text-muted-foreground" size="20" />
 					<input
 						bind:value={searchText}
 						onchange={(e) => (searchText = e.currentTarget.value)}
 						type="text"
-						placeholder="Search organization"
+						placeholder="Search venues"
 						class="w-full text-foreground placeholder:text-muted-foreground focus:outline-none"
 					/>
 					{#if searchText && searchText.trim().length > 0}
@@ -108,7 +111,7 @@
 						>
 					{/if}
 				</div>
-				<div class="h-50 w-full overflow-auto rounded bg-muted">
+				<div class="h-50 w-full overflow-auto">
 					{#if organizations.state === 'pending' || organizations.state === 'failed'}
 						<p class="p-xs text-xs text-muted-foreground">{organizations.message}</p>
 					{:else}
@@ -120,7 +123,7 @@
 										isConfirmPopupOpen = true;
 										isOpen = false;
 									}}
-									class="flex w-full cursor-pointer items-center justify-start gap-xs border-b p-xs last:border-b-0 hover:bg-neutral-200"
+									class="flex w-full cursor-pointer items-center justify-start gap-xs border-x border-b border-foreground p-xs first:rounded-t-lg first:border-t last:rounded-b-lg hover:bg-neutral-200"
 								>
 									<ShapeAvatarSvg size={20} seed={o.name} />
 									<p class="text-left text-sm">{o.name}</p>
@@ -129,7 +132,15 @@
 						</div>
 					{/if}
 				</div>
-				<p class="text-xs">Choose one to continue</p>
+				<p class="text-xs text-muted-foreground">Choose one to continue</p>
+				<Button
+					variant="secondary"
+					size="sm"
+					class="ml-auto w-full sm:max-w-40"
+					onclick={() => {
+						isOpen = false;
+					}}>Close</Button
+				>
 			</div>
 		</Dialog.Content>
 	</form>

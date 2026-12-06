@@ -4,7 +4,7 @@
 	import { Button, buttonVariants } from '$lib/components/ui/button';
 	import * as Dialog from '$lib/components/ui/dialog';
 	import { type LoadedData, type VenueDetail } from '$lib/types';
-	import { Delete, Plus, Search } from '@lucide/svelte';
+	import { Delete, Plus, Search, X } from '@lucide/svelte';
 	import { toast } from 'svelte-sonner';
 
 	let {
@@ -71,7 +71,7 @@
 	let searchText = $state('');
 </script>
 
-<Dialog.Root bind:open>
+<!-- <Dialog.Root bind:open>
 	<Dialog.Trigger
 		class="flex place-items-center gap-1 rounded-md border bg-secondary px-2 py-1 text-xs font-medium text-secondary-foreground"
 	>
@@ -148,4 +148,87 @@
 			<Dialog.Close class={buttonVariants({ variant: 'outline' })}>Cancel</Dialog.Close>
 		</Dialog.Footer>
 	</Dialog.Content>
+</Dialog.Root> -->
+<Dialog.Root bind:open>
+	<Dialog.Trigger
+		class="flex place-items-center gap-1 rounded-md border bg-secondary px-2 py-1 text-xs font-medium text-secondary-foreground"
+	>
+		<Plus class="inline size-4" /> Add facility
+	</Dialog.Trigger>
+	<form>
+		<Dialog.Content class="flex flex-col overflow-hidden rounded-xl sm:max-w-lg">
+			<div class="flex flex-col gap-sm p-r-pad">
+				<p class="mr-5 text-sm font-bold">Assign facility to venue</p>
+				<div
+					class="flex h-10 w-full items-center gap-x-xxs rounded-lg border border-foreground p-xxs text-sm"
+				>
+					<Search class="text-muted-foreground" size="20" />
+					<input
+						bind:value={searchText}
+						onchange={(e) => (searchText = e.currentTarget.value)}
+						type="text"
+						placeholder="Search venues"
+						class="w-full text-foreground placeholder:text-muted-foreground focus:outline-none"
+					/>
+					{#if searchText && searchText.trim().length > 0}
+						<button
+							class="cursor-pointer"
+							onclick={() => {
+								searchText = '';
+							}}><X size="15" /></button
+						>
+					{/if}
+				</div>
+				<div class="h-50 w-full overflow-auto">
+					{#if facilities.state === 'pending' || facilities.state === 'failed'}
+						<p class="p-xs text-xs text-muted-foreground">{facilities.message}</p>
+					{:else}
+						<div>
+							{#each facilities.data.filter((facility) => facility.name
+									.toLowerCase()
+									.includes(searchText.toLowerCase())) as facility}
+								<button
+									class="inline-flex w-full flex-col border-x border-b border-foreground px-3 py-1.5 text-left first:rounded-t-lg first:border-t last:rounded-b-lg hover:bg-muted"
+									onclick={async () => {
+										const toastId = toast.loading('Assigning facility to event');
+										try {
+											const { id } = await assignFacilityToEvent(
+												event.id,
+												facility.id,
+												allotment.id
+											);
+											allotment.facilities.push({
+												facility: facility,
+												id: id,
+												venueAllotmentId: allotment.id
+											});
+											open = false;
+										} catch (err: any) {
+											toast.error(err.message ?? 'Something went wrong', {
+												id: toastId
+											});
+										}
+									}}
+								>
+									<div class="text-sm font-medium">{facility.name}</div>
+									<div class="text-xs text-muted-foreground">{facility.type.name}</div>
+								</button>
+							{:else}
+								<p class="text-center px-3 py-1.5 text-muted-foreground text-sm">Nothing here!</p>
+							{/each}
+						</div>
+						<p class="mt-xs text-xs text-muted-foreground">Choose one to continue</p>
+					{/if}
+				</div>
+				<Button
+					variant="secondary"
+					size="sm"
+					class="ml-auto w-full sm:max-w-40"
+					onclick={() => {
+						open = false;
+					}}>Close</Button
+				>
+			</div>
+		</Dialog.Content>
+	</form>
 </Dialog.Root>

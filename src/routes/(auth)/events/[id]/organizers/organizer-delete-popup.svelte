@@ -101,8 +101,8 @@
 </script>
 
 <Dialog.Root bind:open={isOpen}>
-	<Dialog.Content class="flex flex-col gap-2.5 overflow-hidden rounded-lg p-3 sm:max-w-lg">
-		<p class="mt-1 text-sm text-muted-foreground">Delete Organizer</p>
+	<Dialog.Content class="flex flex-col gap-2.5 overflow-hidden rounded-lg p-r-pad sm:max-w-lg">
+		<p class="mt-1 text-sm font-bold">Delete Organizer</p>
 		<div class="flex min-w-60 flex-col gap-2.5 py-2">
 			<p class="text-sm leading-5">
 				I <span
@@ -119,16 +119,16 @@
 						</select>
 					{/if}</span
 				>
-				of {userOrgName},{#if type === 'invitation'}
+				of <b>{userOrgName}</b>,{#if type === 'invitation'}
 					delete the invitation sent to
-					<span class="font-bold">{organizationName}</span>
+					<b>{organizationName}</b>
 					for the role
 					<span class="font-bold">Co-Host</span>
 				{:else}
-					remove <span class="font-bold">{organizationName}</span> from the organizers list
+					remove <b>{organizationName}</b> from the organizers list
 				{/if}
 				for the event
-				<span class="italic">{eventName}</span>
+				<b>{eventName}</b>
 			</p>
 			{#if errorText}
 				<p class="text-xs text-red-500">{errorText}</p>
@@ -140,8 +140,8 @@
 					isOpen = false;
 				}}
 				size="sm"
-				variant="outline"
-				class={['flex-1', 'bg-background text-foreground']}
+				variant="secondary"
+				class="flex-1"
 			>
 				<SquareArrowRightExit />Go Back
 			</Button>

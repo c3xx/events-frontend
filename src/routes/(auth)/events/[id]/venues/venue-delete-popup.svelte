@@ -36,11 +36,11 @@
 </script>
 
 <Dialog.Root bind:open={isOpen}>
-	<Dialog.Content class="flex flex-col gap-2.5 overflow-hidden rounded-lg p-3 sm:max-w-lg">
-		<p class="mt-1 text-sm text-muted-foreground">Delete Venue</p>
+	<Dialog.Content class="flex flex-col gap-2.5 overflow-hidden rounded-lg p-r-pad sm:max-w-lg">
+		<p class="mt-1 text-sm font-bold">Delete Venue</p>
 		<div class="flex min-w-60 flex-col gap-2.5 py-2">
 			<p class="text-sm leading-5">
-				Delete <i>{venue.venue.name}</i> alloted to this event
+				Delete <b>{venue.venue.name}</b> alloted to this event
 			</p>
 			{#if errorText}
 				<p class="text-xs text-red-500">{errorText}</p>
@@ -52,8 +52,8 @@
 					isOpen = false;
 				}}
 				size="sm"
-				variant="outline"
-				class={['flex-1', 'bg-background text-foreground']}
+				variant="secondary"
+				class="flex-1 border"
 			>
 				<SquareArrowRightExit />Go Back
 			</Button>

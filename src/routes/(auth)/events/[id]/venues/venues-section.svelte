@@ -54,12 +54,7 @@
 		<p class="text-lg font-medium">Venues</p>
 
 		<div class="flex place-items-center gap-2">
-			<Button
-				variant="ghost"
-				size="icon-sm"
-				class="has-[>svg]:p-0 sm:w-min"
-				onclick={() => (selectVenuePopupOpen = true)}
-			>
+			<Button variant="ghost" size="icon" onclick={() => (selectVenuePopupOpen = true)}>
 				<Plus />
 			</Button>
 		</div>

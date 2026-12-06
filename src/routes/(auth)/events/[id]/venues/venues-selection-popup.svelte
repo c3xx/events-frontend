@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { loadEventVenueCandidates } from '$lib/api/events';
+	import Button from '$lib/components/ui/button/button.svelte';
 	import * as Dialog from '$lib/components/ui/dialog/index.js';
 	import {
 		type EventDetail,
@@ -57,10 +58,12 @@
 
 <Dialog.Root bind:open={isOpen}>
 	<form>
-		<Dialog.Content class="flex flex-col overflow-hidden rounded sm:max-w-lg">
-			<div class="flex flex-col gap-sm p-sm">
-				<p class="mr-5 text-lg">Allot a new venue for the event</p>
-				<div class="flex h-10 w-full items-center gap-x-xxs rounded bg-muted p-xxs">
+		<Dialog.Content class="flex flex-col overflow-hidden rounded-xl sm:max-w-lg">
+			<div class="flex flex-col gap-sm p-r-pad">
+				<p class="mr-5 text-sm font-bold">Allot a new venue for the event</p>
+				<div
+					class="flex h-10 w-full items-center gap-x-xxs rounded-lg border border-foreground p-xxs text-sm"
+				>
 					<Search class="text-muted-foreground" size="20" />
 					<input
 						bind:value={searchText}
@@ -78,7 +81,7 @@
 						>
 					{/if}
 				</div>
-				<div class="h-50 w-full overflow-auto rounded bg-muted">
+				<div class="h-50 w-full overflow-auto">
 					{#if venueCandidates.state === 'pending' || venueCandidates.state === 'failed'}
 						<p class="p-xs text-xs text-muted-foreground">{venueCandidates.message}</p>
 					{:else}
@@ -94,7 +97,7 @@
 										isOpen = false;
 									}}
 									disabled={!v.isAvailable}
-									class="w-full cursor-pointer items-center justify-start gap-xs border-b p-xs last:border-b-0 hover:bg-neutral-200"
+									class="w-full cursor-pointer items-center justify-start gap-xs border-x border-b border-foreground p-xs text-sm first:rounded-t-lg first:border-t last:rounded-b-lg hover:bg-neutral-200"
 								>
 									<p class="text-left">{v.name}</p>
 									{#if !v.isAvailable}
@@ -105,9 +108,17 @@
 								</button>
 							{/each}
 						</div>
+						<p class="mt-xs text-xs text-muted-foreground">Choose one to continue</p>
 					{/if}
 				</div>
-				<p class="text-xs">Choose one to continue</p>
+				<Button
+					variant="secondary"
+					size="sm"
+					class="ml-auto w-full sm:max-w-40"
+					onclick={() => {
+						isOpen = false;
+					}}>Close</Button
+				>
 			</div>
 		</Dialog.Content>
 	</form>
