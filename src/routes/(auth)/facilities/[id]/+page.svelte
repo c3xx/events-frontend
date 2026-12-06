@@ -75,6 +75,8 @@
 		);
 	});
 
+	let ss = $state(true);
+
 	$effect(() => {
 		nav.set([{ title: 'facilities', url: '/facilities' }]);
 
@@ -263,30 +265,42 @@
 				{/if}
 			</div>
 		</div>
-	</div>
-
-	{#if facility.state === 'success'}
-		<div class="px-3">
-			<div>
-				<div>Facility availability</div>
-				<Button
-					disabled={isMarkingavailablility}
-					onclick={async () => {
-						if (facility.state !== 'success') return;
-						isMarkingavailablility = true;
-						try {
-							await changeFacilityAvailability(facility.data.id, !facility.data.isAvailable);
-							facility.data.isAvailable = !facility.data.isAvailable;
-						} catch {
-							toast.error('Something went wrong');
-						} finally {
-							isMarkingavailablility = false;
-						}
-					}}>Mark as {facility.data.isAvailable ? 'Unavailable' : 'Available'}</Button
-				>
+		{#if facility.state === 'success'}
+			<div class="space-y-2 px-3">
+				<p class="text-lg font-medium">Settings</p>
+				<div class="flex flex-col gap-sm divide-y rounded-sm border p-sm">
+					<div class="flex flex-col gap-xxxs">
+						<span class="text-sm">Availability</span>
+						<span class="text-xs text-muted-foreground"
+							>Current status: <b>{facility.data.isAvailable ? 'Available' : 'Unavailable'}</b
+							></span
+						>
+						<span class="text-xs text-muted-foreground"
+							>This facility will now available to authorized members for booking</span
+						>
+						<Button
+							variant="secondary"
+							size="sm"
+							class="ml-auto w-min max-sm:w-full"
+							disabled={isMarkingavailablility}
+							onclick={async () => {
+								if (facility.state !== 'success') return;
+								isMarkingavailablility = true;
+								try {
+									await changeFacilityAvailability(facility.data.id, !facility.data.isAvailable);
+									facility.data.isAvailable = !facility.data.isAvailable;
+								} catch {
+									toast.error('Something went wrong');
+								} finally {
+									isMarkingavailablility = false;
+								}
+							}}>Mark as {facility.data.isAvailable ? 'Unavailable' : 'Available'}</Button
+						>
+					</div>
+				</div>
 			</div>
-		</div>
-	{/if}
+		{/if}
+	</div>
 </div>
 
 {#if facilityMembers.state === 'success' && roles.state === 'success'}

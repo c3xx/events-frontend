@@ -138,7 +138,7 @@
 											goto(`events/${event.id}/`);
 										}}
 										variant="ghost"
-										class="cursor-pointer text-secondary-foreground hover:text-foreground has-[>svg]:px-0"
+										class="cursor-pointer text-secondary-foreground hover:text-foreground"
 										>View details <ArrowRight /></Button
 									>
 								</div>

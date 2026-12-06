@@ -148,7 +148,7 @@
 	}
 </script>
 
-<div class="w-full rounded-lg border p-sm">
+<div class="w-full max-w-100 rounded-lg border p-sm">
 	<div class="text-md mb-xs flex items-center gap-xxs font-bold">
 		<div>{activeMonth}</div>
 		<div>{activeYear}</div>

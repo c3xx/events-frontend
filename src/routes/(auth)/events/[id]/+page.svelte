@@ -180,14 +180,14 @@
 
 {#if event.state === 'pending'}
 	<div class="mx-auto flex w-full max-w-prose animate-pulse flex-col gap-1 p-4">
-		<div class="h-5 w-20 bg-neutral-200/80"></div>
-		<div class="h-10 w-50 bg-neutral-200/80"></div>
-		<div class="mt-8 h-30 w-full bg-neutral-200/80"></div>
-		<div class="h-20 w-full bg-neutral-200/80"></div>
-		<div class="h-20 w-full bg-neutral-200/80"></div>
-		<div class="mt-8 h-30 w-full bg-neutral-200/80"></div>
-		<div class="h-20 w-full bg-neutral-200/80"></div>
-		<div class="h-20 w-full bg-neutral-200/80"></div>
+		<div class="h-5 w-20 rounded-lg bg-neutral-200/80"></div>
+		<div class="h-10 w-50 rounded-lg bg-neutral-200/80"></div>
+		<div class="mt-8 h-30 w-full rounded-lg bg-neutral-200/80"></div>
+		<div class="h-20 w-full rounded-lg bg-neutral-200/80"></div>
+		<div class="h-20 w-full rounded-lg bg-neutral-200/80"></div>
+		<div class="mt-8 h-30 w-full rounded-lg bg-neutral-200/80"></div>
+		<div class="h-20 w-full rounded-lg bg-neutral-200/80"></div>
+		<div class="h-20 w-full rounded-lg bg-neutral-200/80"></div>
 	</div>
 {:else if event.state === 'failed'}
 	<div class="p-r-pad">
@@ -205,7 +205,7 @@
 							<p>{event.data.category.name}</p>
 						</div>
 						<p
-							class={`px-xxs py-0.5 text-xs font-bold uppercase ${eventStatusTextColors[event.data.status]} ${eventStatusColors[event.data.status]}`}
+							class={`rounded-sm px-xxs py-0.5 text-xs font-bold uppercase ${eventStatusTextColors[event.data.status]} ${eventStatusColors[event.data.status]}`}
 						>
 							{event.data.status}
 						</p>
