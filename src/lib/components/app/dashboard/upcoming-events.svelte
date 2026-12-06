@@ -35,106 +35,112 @@
 	}
 </script>
 
-<section class="flex flex-col gap-xs rounded-xl bg-muted p-xs" aria-label="Upcoming Events">
-	<h2 class="text-xl font-bold">Upcoming Events</h2>
-	{#if dashboardData.state === 'pending'}
-		<div class="flex flex-col gap-3">
-			{#each Array.from({ length: 3 }) as _, i (i)}
-				<Skeleton class="h-10 w-full" />
-			{/each}
-		</div>
-	{:else if dashboardData.state === 'failed'}
-		<p class="text-sm text-muted-foreground">{dashboardData.message}</p>
-	{:else if dashboardData.data.upcomingEvents === null}
-		<div class="flex items-center justify-center rounded-lg border border-dashed p-8">
-			<p class="text-sm text-muted-foreground">Events unavailable</p>
-		</div>
-	{:else if dashboardData.data.upcomingEvents.length === 0}
-		<div class="flex items-center justify-center rounded-lg border border-dashed p-8">
-			<p class="text-sm text-muted-foreground">No events to be shown here</p>
-		</div>
-	{:else}
-		{@const events = dashboardData.data.upcomingEvents}
-		<div class="">
-			{#each events as event}
-				<div
-					class="flex gap-x-sm gap-y-6 border-x border-b bg-background p-xs first:rounded-t-lg first:border-t last:rounded-b-lg max-lg:flex-col sm:justify-between"
-				>
-					<div class="flex items-center gap-sm">
-						{#if event.organizers.length === 1}
-							<div class="flex h-8 w-8 items-center justify-center">
-								<ShapeAvatarSvg
-									seed={event.organizers[0].name}
-									size={30}
-									class="rounded-full shadow-md/30"
+{#if dashboardData.state !== 'success' || (dashboardData.state === 'success' && dashboardData.data.upcomingEvents !== null)}
+	<section class="flex flex-col gap-xs rounded-xl bg-muted p-xs" aria-label="Upcoming Events">
+		{#if dashboardData.state === 'pending'}
+			<div class="flex flex-col gap-3">
+				{#each Array.from({ length: 3 }) as _, i (i)}
+					<Skeleton class="h-10 w-full bg-background" />
+				{/each}
+			</div>
+		{:else if dashboardData.state === 'failed'}
+			<p class="text-sm text-muted-foreground">{dashboardData.message}</p>
+		{:else if dashboardData.data.upcomingEvents === null}
+			<div class="flex items-center justify-center rounded-lg border border-dashed p-8">
+				<p class="text-sm text-muted-foreground">Events unavailable</p>
+			</div>
+		{:else if dashboardData.data.upcomingEvents.length === 0}
+			<div class="flex items-center justify-center rounded-lg border border-dashed p-8">
+				<p class="text-sm text-muted-foreground">No events to be shown here</p>
+			</div>
+		{:else}
+			<h2 class="text-xl font-bold">Upcoming Events</h2>
+			{@const events = dashboardData.data.upcomingEvents}
+			<div class="">
+				{#each events as event}
+					<div
+						class="flex gap-x-sm gap-y-6 border-x border-b bg-background p-xs first:rounded-t-lg first:border-t last:rounded-b-lg max-lg:flex-col sm:justify-between"
+					>
+						<div class="flex items-center gap-sm">
+							{#if event.organizers.length === 1}
+								<div class="flex h-8 w-8 items-center justify-center">
+									<ShapeAvatarSvg
+										seed={event.organizers[0].name}
+										size={30}
+										class="rounded-full shadow-md/30"
+									/>
+								</div>
+							{:else if event.organizers.length > 1}
+								<div class="relative h-8 w-8">
+									<ShapeAvatarSvg
+										seed={event.organizers[0].name}
+										size={20}
+										class="absolute top-1/2 left-1/2 z-30 -translate-x-2/3 -translate-y-2/3 rounded-full shadow-md/30"
+									/>
+									<ShapeAvatarSvg
+										seed={event.organizers[1].name}
+										size={20}
+										class="absolute top-1/2 left-1/2 z-20 -translate-x-1/3 -translate-y-1/3 rounded-full shadow-sm/50"
+									/>
+								</div>
+							{/if}
+							<div class="flex flex-col">
+								<span class="text-md font-bold"
+									>{event.title}
+									{#if event.parentEvent !== null}<span class="font-normal text-muted-foreground"
+											>{event.parentEvent.title}</span
+										>
+									{/if}</span
+								>
+								<div class="flex items-center gap-xxxs text-xs text-foreground/80">
+									<UsersRound size={15} />
+									{#each event.organizers as organizer, i}
+										<span>{organizer.name}</span>
+										{#if i !== event.organizers.length - 1}
+											<span>,</span>
+										{/if}
+									{/each}
+								</div>
+								<div class="flex items-center gap-xxxs text-xs text-muted-foreground">
+									<MapPin size={15} />
+									{#each event.venueAllotments as venue, i}
+										<span>{venue.venue.name}</span>
+										{#if i !== event.venueAllotments.length - 1}
+											<span>,</span>
+										{/if}
+									{/each}
+								</div>
+							</div>
+						</div>
+						<div class="flex gap-xs text-xs max-lg:items-center">
+							<div class="flex shrink-0 flex-col gap-xxxs whitespace-nowrap">
+								<span class="text-muted-foreground">STARTS</span>
+								<span
+									>{formatDateDayAndMonth(event.startsAt)}, {formatDateOnlyTime(
+										event.startsAt
+									)}</span
+								>
+							</div>
+							<div class="relative flex min-w-12 flex-1 items-center lg:w-20 lg:flex-none">
+								<div
+									class="absolute top-1/2 left-1/2 z-30 -translate-x-1/2 -translate-y-1/2 rounded-full bg-secondary-foreground px-1 py-0.5 text-center text-[10px] font-bold text-background"
+								>
+									{getDuration(event.startsAt, event.endsAt)}
+								</div>
+								<Separator
+									class="absolute top-1/2 z-20 h-0 w-full -translate-y-1/2 border-t border-dashed border-muted-foreground bg-transparent"
 								/>
 							</div>
-						{:else if event.organizers.length > 1}
-							<div class="relative h-8 w-8">
-								<ShapeAvatarSvg
-									seed={event.organizers[0].name}
-									size={20}
-									class="absolute top-1/2 left-1/2 z-30 -translate-x-2/3 -translate-y-2/3 rounded-full shadow-md/30"
-								/>
-								<ShapeAvatarSvg
-									seed={event.organizers[1].name}
-									size={20}
-									class="absolute top-1/2 left-1/2 z-20 -translate-x-1/3 -translate-y-1/3 rounded-full shadow-sm/50"
-								/>
-							</div>
-						{/if}
-						<div class="flex flex-col">
-							<span class="text-md font-bold"
-								>{event.title}
-								{#if event.parentEvent !== null}<span class="font-normal text-muted-foreground"
-										>{event.parentEvent.title}</span
-									>
-								{/if}</span
-							>
-							<div class="flex items-center gap-xxxs text-xs text-foreground/80">
-								<UsersRound size={15} />
-								{#each event.organizers as organizer, i}
-									<span>{organizer.name}</span>
-									{#if i !== event.organizers.length - 1}
-										<span>,</span>
-									{/if}
-								{/each}
-							</div>
-							<div class="flex items-center gap-xxxs text-xs text-muted-foreground">
-								<MapPin size={15} />
-								{#each event.venueAllotments as venue, i}
-									<span>{venue.venue.name}</span>
-									{#if i !== event.venueAllotments.length - 1}
-										<span>,</span>
-									{/if}
-								{/each}
+							<div class="flex shrink-0 flex-col gap-xxxs whitespace-nowrap">
+								<span class="text-muted-foreground">ENDS</span>
+								<span
+									>{formatDateDayAndMonth(event.endsAt)}, {formatDateOnlyTime(event.endsAt)}</span
+								>
 							</div>
 						</div>
 					</div>
-					<div class="flex gap-xs text-xs max-lg:items-center">
-						<div class="flex shrink-0 flex-col gap-xxxs whitespace-nowrap">
-							<span class="text-muted-foreground">STARTS</span>
-							<span
-								>{formatDateDayAndMonth(event.startsAt)}, {formatDateOnlyTime(event.startsAt)}</span
-							>
-						</div>
-						<div class="relative flex min-w-12 flex-1 items-center lg:w-20 lg:flex-none">
-							<div
-								class="absolute top-1/2 left-1/2 z-30 -translate-x-1/2 -translate-y-1/2 rounded-full bg-secondary-foreground px-1 py-0.5 text-center text-[10px] font-bold text-background"
-							>
-								{getDuration(event.startsAt, event.endsAt)}
-							</div>
-							<Separator
-								class="absolute top-1/2 z-20 h-0 w-full -translate-y-1/2 border-t border-dashed border-muted-foreground bg-transparent"
-							/>
-						</div>
-						<div class="flex shrink-0 flex-col gap-xxxs whitespace-nowrap">
-							<span class="text-muted-foreground">ENDS</span>
-							<span>{formatDateDayAndMonth(event.endsAt)}, {formatDateOnlyTime(event.endsAt)}</span>
-						</div>
-					</div>
-				</div>
-			{/each}
-		</div>
-	{/if}
-</section>
+				{/each}
+			</div>
+		{/if}
+	</section>
+{/if}
