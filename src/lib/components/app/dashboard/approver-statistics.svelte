@@ -5,7 +5,7 @@
 	let { dashboardData }: { dashboardData: LoadedData<DashboardBodyResponseType> } = $props();
 </script>
 
-<section class="flex flex-col gap-xs" aria-label="Approver Statistics">
+<section class="flex flex-col gap-xs rounded-xl bg-muted p-xs" aria-label="Approver Statistics">
 	<h2 class="text-xl font-bold">Statistics</h2>
 	{#if dashboardData.state === 'pending'}
 		<div class="grid grid-cols-1 gap-4 sm:grid-cols-3">

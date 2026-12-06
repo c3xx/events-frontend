@@ -1,14 +1,17 @@
 <script lang="ts">
+	import { goto } from '$app/navigation';
+	import Button from '$lib/components/ui/button/button.svelte';
 	import Separator from '$lib/components/ui/separator/separator.svelte';
 	import Skeleton from '$lib/components/ui/skeleton/skeleton.svelte';
 	import type { DashboardBodyResponseType, LoadedData } from '$lib/types';
 	import {
+		ArrowRight,
+		ArrowUpRightIcon,
 		Check,
 		ChevronLast,
 		CircleSlash,
 		Clock,
 		CopySlash,
-		LoaderCircle,
 		Skull,
 		UsersRound,
 		X
@@ -17,8 +20,17 @@
 	let { dashboardData }: { dashboardData: LoadedData<DashboardBodyResponseType> } = $props();
 </script>
 
-<section class="flex flex-col gap-xs" aria-label="Event Approval Status">
-	<h2 class="text-xl font-bold">Event Approval Status</h2>
+<section class="flex flex-col gap-xs rounded-xl bg-muted p-xs" aria-label="Event Approval Status">
+	<div class="flex w-full justify-between">
+		<h2 class="text-xl font-bold">Pending Approvals</h2>
+		<Button
+			onclick={() => {
+				goto('events');
+			}}
+			size="sm"
+			variant="ghost"><ArrowUpRightIcon /> View all</Button
+		>
+	</div>
 	{#if dashboardData.state === 'pending'}
 		<div class="flex flex-col gap-3">
 			{#each Array.from({ length: 3 }) as _, i (i)}
@@ -39,7 +51,7 @@
 		{@const events = dashboardData.data.pendingEvents}
 		<div class="grid grid-cols-1 gap-3 lg:grid-cols-2">
 			{#each events as event}
-				<div class="flex flex-col gap-x-sm gap-y-6 rounded-lg border bg-muted p-xs">
+				<div class="flex flex-col gap-x-sm gap-y-6 rounded-lg border bg-background p-xs">
 					<div class="flex items-center gap-sm">
 						<div class="flex w-full flex-col">
 							<span class="text-md font-bold"
@@ -119,6 +131,16 @@
 									> approval
 								{/if}</span
 							>
+							<div class="mt-xs flex w-full justify-end">
+								<Button
+									onclick={() => {
+										goto(`events/${event.id}/`);
+									}}
+									variant="ghost"
+									class="cursor-pointer text-secondary-foreground hover:text-foreground has-[>svg]:px-0"
+									>View details <ArrowRight /></Button
+								>
+							</div>
 						</div>
 					</div>
 				</div>
