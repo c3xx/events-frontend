@@ -45,6 +45,32 @@ export function getDaysInPrevMonth(year: number, month: number) {
 	return new Date(year, month, 0).getDate();
 }
 
+export function getDuration(start: string, end: string): string {
+	const diff = new Date(end).getTime() - new Date(start).getTime();
+
+	const totalMinutes = Math.floor(diff / (1000 * 60));
+
+	const days = Math.floor(totalMinutes / (24 * 60));
+	const hours = Math.floor((totalMinutes % (24 * 60)) / 60);
+	const minutes = totalMinutes % 60;
+
+	if (days) {
+		if (hours && hours >= 12) {
+			return `${days + 1}d`;
+		} else {
+			return `${days}d`;
+		}
+	}
+	if (hours) {
+		if (minutes && minutes >= 30) {
+			return `${hours + 1}h`;
+		} else {
+			return `${hours}h`;
+		}
+	}
+	return `${minutes}m`;
+}
+
 export function canAccessRoute(route: string): boolean {
 	if (UNPROTECTED_ROUTES.includes(route)) return true;
 	const user = authInfo.get();

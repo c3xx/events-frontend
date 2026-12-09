@@ -8,7 +8,8 @@
 		EventType,
 		EventOrganizerInvitation,
 		Organization,
-		WorkflowInstance
+		WorkflowInstance,
+		ChildEventData
 	} from '$lib/types';
 	import OrganizersSection from './organizers/organizers-section.svelte';
 	import VenuesSection from './venues/venues-section.svelte';
@@ -27,6 +28,8 @@
 	import FacilityAssignmentPopup from './facilities/facility-assignment-popup.svelte';
 	import FacilityAssignmentDeletionPopup from './facilities/facility-assignment-deletion-popup.svelte';
 	import FacilitySection from './facilities/facility-section.svelte';
+	import ChildEventsSection from './child-events/child-events-section.svelte';
+	import { getChildEvents } from '$lib/api/events/child-events';
 
 	let event = $state<LoadedData<EventDetail>>({
 		state: 'pending',
@@ -52,6 +55,7 @@
 		state: 'pending',
 		message: 'Loading latest workflow...'
 	});
+	let childEvents: LoadedData<ChildEventData[]> | null = $state(null);
 
 	let errorText = $state('');
 	let successText = $state('');
@@ -145,6 +149,23 @@
 					state: 'failed',
 					message: 'Failed to load event type '
 				};
+			}
+			if (event.data.type.parentable) {
+				childEvents = {
+					state: 'pending',
+					message: 'Loading child events...'
+				};
+				try {
+					childEvents = {
+						state: 'success',
+						data: await getChildEvents(event.data.id)
+					};
+				} catch (err: any) {
+					childEvents = {
+						state: 'failed',
+						message: err.message ?? 'Failed to load sub events'
+					};
+				}
 			}
 		} catch (err) {
 			event = {
@@ -257,7 +278,9 @@
 					bind:allotedVenues={event.data.venueAllotments}
 				/>
 				<FacilitySection event={event.data} bind:facilities={event.data.facilities} />
-
+				{#if childEvents !== null}
+					<ChildEventsSection {childEvents} />
+				{/if}
 				<WorkflowsSection eventId={event.data.id} activeWorkflow={latestWorkflow} bind:trigReload />
 
 				<div class="flex w-full gap-xs max-sm:flex-col-reverse">
