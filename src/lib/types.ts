@@ -636,6 +636,52 @@ export type VenueFacility = {
 
 export type VenueMember = { id: number };
 
+export type VenueAllottedEvent = {
+	id: number;
+	title: string;
+	expectedParticipants: number;
+	status: EventStatus;
+	startsAt: string;
+	endsAt: string;
+	type: {
+		id: number;
+		name: string;
+	};
+	category: {
+		id: number;
+		name: string;
+	};
+	parentEvent: {
+		id: number;
+		title: string;
+	} | null;
+	organizers: {
+		id: number;
+		organization: {
+			id: number;
+			name: string;
+		};
+		role: EventOrganizerRole;
+	}[];
+	venueAllotments: {
+		id: number;
+		startsAt: string;
+		endsAt: string;
+		facilities: {
+			id: number;
+			venueAllotmentId: number | null;
+			facility: {
+				id: number;
+				name: string;
+				type: {
+					id: number;
+					name: string;
+				};
+			};
+		}[];
+	}[];
+};
+
 export type CreateVenueData = {
 	name: string;
 	venueTypeId: number;

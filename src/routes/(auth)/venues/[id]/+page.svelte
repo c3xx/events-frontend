@@ -4,6 +4,7 @@
 	import {
 		addVenueAuthorityHolder,
 		getVenueById,
+		loadVenueAllottedEvents,
 		loadVenueAuthorityHolders,
 		loadVenueMembers
 	} from '$lib/api/venue';
@@ -14,7 +15,8 @@
 	import ShapeAvatarSvg from '$lib/components/app/shape-avatar-svg.svelte';
 	import Button, { buttonVariants } from '$lib/components/ui/button/button.svelte';
 	import * as Dialog from '$lib/components/ui/dialog';
-	import { permissionGrantedSomewhere } from '$lib/helpers';
+	import { eventStatusColors, eventStatusTextColors } from '$lib/constants';
+	import { formatDate, permissionGrantedSomewhere } from '$lib/helpers';
 	import {
 		type ActionMenuItem,
 		type AuthorityHolder,
@@ -22,9 +24,10 @@
 		type LoadedData,
 		type Organization,
 		type Role,
-		type Venue
+		type Venue,
+		type VenueAllottedEvent
 	} from '$lib/types';
-	import { LoaderIcon, PlusIcon, UserPlus } from '@lucide/svelte';
+	import { Calendar, LoaderIcon, PlusIcon, UserPlus, Users } from '@lucide/svelte';
 	import { isHTTPError } from 'ky';
 	import { toast } from 'svelte-sonner';
 	import { slide } from 'svelte/transition';
@@ -60,6 +63,13 @@
 	let showAllAuthorityHolders = $state(false);
 	let selectedAuthorityHolder = $state<AuthorityHolder | null>(null);
 	let modifyAuthorityHolderSheetOpen = $state(false);
+
+	let venueEvents = $state<LoadedData<VenueAllottedEvent[]>>({
+		state: 'pending',
+		message: 'Loading events...'
+	});
+	let eventsFilter = $state<'all' | 'upcoming'>('all');
+	let showAllEvents = $state(false);
 
 	function getRolesText(member: EntityMember) {
 		if (roles.state === 'pending') {
@@ -158,6 +168,38 @@
 	});
 
 	let canAddMember = $derived(permissionGrantedSomewhere('venue:add_member'));
+
+	$effect(() => {
+		const id = venueId;
+		const filter = eventsFilter;
+		let cancelled = false;
+
+		venueEvents = {
+			state: 'pending',
+			message: 'Loading events...'
+		};
+
+		(async () => {
+			try {
+				const data = await loadVenueAllottedEvents(id, filter);
+				if (!cancelled) {
+					venueEvents = { state: 'success', data };
+					showAllEvents = false;
+				}
+			} catch (err) {
+				if (!cancelled) {
+					venueEvents = {
+						state: 'failed',
+						message: err instanceof Error ? err.message : 'Failed to load events'
+					};
+				}
+			}
+		})();
+
+		return () => {
+			cancelled = true;
+		};
+	});
 </script>
 
 <div class="mx-auto w-full max-w-prose pb-16">
@@ -230,7 +272,165 @@
 			<p class="p-4 text-center text-red-500">{venueMembers.message}</p>
 		{/if}
 	</div>
+	<div class="m-3 space-y-2">
+		<div class="flex flex-wrap items-center justify-between gap-2">
+			<div class="flex items-center gap-2">
+				<div class="font-medium">Events</div>
+				{#if venueEvents.state === 'success'}
+					<span class="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
+						{venueEvents.data.length}
+					</span>
+				{/if}
+			</div>
+			<div class="flex items-center gap-1 rounded-sm border p-0.5">
+				<Button
+					variant={eventsFilter === 'all' ? 'secondary' : 'ghost'}
+					size="sm"
+					class="h-7 px-2.5 text-xs"
+					onclick={() => (eventsFilter = 'all')}
+				>
+					All
+				</Button>
+				<Button
+					variant={eventsFilter === 'upcoming' ? 'secondary' : 'ghost'}
+					size="sm"
+					class="h-7 px-2.5 text-xs"
+					onclick={() => (eventsFilter = 'upcoming')}
+				>
+					Upcoming
+				</Button>
+			</div>
+		</div>
 
+		{#if venueEvents.state === 'pending'}
+			<div class="rounded-sm border bg-background p-4 text-center text-sm text-muted-foreground">
+				{venueEvents.message}
+			</div>
+		{:else if venueEvents.state === 'failed'}
+			<div class="rounded-sm border bg-background p-4 text-center text-sm text-red-500">
+				{venueEvents.message}
+			</div>
+		{:else if venueEvents.data.length === 0}
+			<div class="rounded-sm border bg-background p-4 text-center text-sm text-muted-foreground">
+				No {eventsFilter === 'upcoming' ? 'upcoming ' : ''}events allotted to this venue.
+			</div>
+		{:else}
+			{#snippet eventRow(event: VenueAllottedEvent)}
+				{@const hostOrganizer = event.organizers.find((o) => o.role === 'host') ?? event.organizers[0]}
+				<a
+					href={`/events/${event.id}`}
+					class="block border-b p-3 transition-colors last:border-0 hover:bg-accent/50"
+				>
+					<div class="flex flex-wrap items-start justify-between gap-2">
+						<div class="min-w-0 flex-1">
+							<div class="text-xs text-muted-foreground">
+								<span class="font-medium">{event.type.name}</span> ·
+								<span>{event.category.name}</span>
+							</div>
+							<p class="font-semibold">
+								{event.title}
+								{#if event.parentEvent}
+									<span class="font-normal text-muted-foreground italic">
+										({event.parentEvent.title})
+									</span>
+								{/if}
+							</p>
+						</div>
+						<span
+							class="shrink-0 rounded-sm px-2 py-0.5 text-xs font-medium capitalize {eventStatusColors[
+								event.status
+							]} {eventStatusTextColors[event.status]}"
+						>
+							{event.status}
+						</span>
+					</div>
+
+					<div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+						{#if hostOrganizer}
+							<div class="flex items-center gap-1.5">
+								<ShapeAvatarSvg
+									size={14}
+									seed={hostOrganizer.organization.name}
+									class="rounded-xs"
+								/>
+								<span class="font-medium text-foreground">
+									{hostOrganizer.organization.name}
+								</span>
+								{#if event.organizers.length > 1}
+									<span>+ {event.organizers.length - 1}</span>
+								{/if}
+							</div>
+						{/if}
+						<div class="flex items-center gap-1">
+							<Users size={13} />
+							<span>{event.expectedParticipants} expected</span>
+						</div>
+					</div>
+
+					{#if event.venueAllotments.length > 0}
+						<div class="mt-2 flex flex-col gap-1.5">
+							{#each event.venueAllotments as allotment (allotment.id)}
+								<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+									<div class="flex items-center gap-1">
+										<Calendar size={13} class="shrink-0" />
+										<span>
+											{formatDate(allotment.startsAt)} – {formatDate(allotment.endsAt)}
+										</span>
+									</div>
+									{#if allotment.facilities.length > 0}
+										<div class="flex flex-wrap items-center gap-1">
+											{#each allotment.facilities as item (item.id)}
+												<span class="rounded bg-muted px-1.5 py-0.5 text-[11px] text-foreground">
+													{item.facility.name}
+												</span>
+											{/each}
+										</div>
+									{/if}
+								</div>
+							{/each}
+						</div>
+					{:else}
+						<div class="mt-2 flex items-center gap-1 text-xs text-muted-foreground">
+							<Calendar size={13} class="shrink-0" />
+							<span>{formatDate(event.startsAt)} – {formatDate(event.endsAt)}</span>
+						</div>
+					{/if}
+				</a>
+			{/snippet}
+
+			<div class="rounded-sm border bg-background">
+				{#each venueEvents.data.slice(0, 5) as event (event.id)}
+					{@render eventRow(event)}
+				{/each}
+
+				{#if showAllEvents}
+					<div transition:slide={{ duration: 200 }}>
+						{#each venueEvents.data.slice(5) as event (event.id)}
+							{@render eventRow(event)}
+						{/each}
+					</div>
+				{/if}
+			</div>
+
+			{#if venueEvents.data.length > 5}
+				<div class="pt-1">
+					<Button
+						variant="outline"
+						size="sm"
+						onclick={() => {
+							showAllEvents = !showAllEvents;
+						}}
+					>
+						{#if showAllEvents}
+							Show collapsed
+						{:else}
+							Show all {venueEvents.data.length}
+						{/if}
+					</Button>
+				</div>
+			{/if}
+		{/if}
+	</div>
 	<div class="m-3">
 		<div class="mb-2">
 			<div class="mb-0 flex place-items-center justify-between gap-2">
