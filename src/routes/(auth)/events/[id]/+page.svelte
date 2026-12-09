@@ -8,7 +8,8 @@
 		EventType,
 		EventOrganizerInvitation,
 		Organization,
-		WorkflowInstance
+		WorkflowInstance,
+		ChildEventData
 	} from '$lib/types';
 	import OrganizersSection from './organizers/organizers-section.svelte';
 	import VenuesSection from './venues/venues-section.svelte';
@@ -27,6 +28,8 @@
 	import FacilityAssignmentPopup from './facilities/facility-assignment-popup.svelte';
 	import FacilityAssignmentDeletionPopup from './facilities/facility-assignment-deletion-popup.svelte';
 	import FacilitySection from './facilities/facility-section.svelte';
+	import ChildEventsSection from './child-events/child-events-section.svelte';
+	import { getChildEvents } from '$lib/api/events/child-events';
 
 	let event = $state<LoadedData<EventDetail>>({
 		state: 'pending',
@@ -52,6 +55,7 @@
 		state: 'pending',
 		message: 'Loading latest workflow...'
 	});
+	let childEvents: LoadedData<ChildEventData[]> | null = $state(null);
 
 	let errorText = $state('');
 	let successText = $state('');
@@ -146,6 +150,23 @@
 					message: 'Failed to load event type '
 				};
 			}
+			if (event.data.type.parentable) {
+				childEvents = {
+					state: 'pending',
+					message: 'Loading child events...'
+				};
+				try {
+					childEvents = {
+						state: 'success',
+						data: await getChildEvents(event.data.id)
+					};
+				} catch (err: any) {
+					childEvents = {
+						state: 'failed',
+						message: err.message ?? 'Failed to load sub events'
+					};
+				}
+			}
 		} catch (err) {
 			event = {
 				state: 'failed',
@@ -232,6 +253,17 @@
 							</Tooltip.Root>
 						</Tooltip.Provider>
 					</div>
+					{#if event.data.parentEvent}
+						<p class="text-sm text-muted-foreground">
+							Part of
+							<a
+								href={`/events/${event.data.parentEvent.id}`}
+								class="font-medium text-foreground underline-offset-4 hover:underline"
+							>
+								{event.data.parentEvent.title}
+							</a>
+						</p>
+					{/if}
 				</div>
 				{#if errorText || successText}
 					<p
@@ -257,7 +289,9 @@
 					bind:allotedVenues={event.data.venueAllotments}
 				/>
 				<FacilitySection event={event.data} bind:facilities={event.data.facilities} />
-
+				{#if childEvents !== null}
+					<ChildEventsSection {childEvents} />
+				{/if}
 				<WorkflowsSection eventId={event.data.id} activeWorkflow={latestWorkflow} bind:trigReload />
 
 				<div class="flex w-full gap-xs max-sm:flex-col-reverse">
@@ -274,7 +308,7 @@
 							{/if} Cancel Event
 						</Button>
 					{/if}
-					{#if event.data.status !== 'pending'}
+					{#if event.data.status === 'draft'}
 						<Button onclick={onSubmitEvent} class="sm:flex-1">
 							{#if submitLoading}
 								<Loader size="15" class="animate-spin" />

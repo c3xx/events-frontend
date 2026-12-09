@@ -539,6 +539,7 @@ export type EventDetail = {
 		name: string;
 		collaborationPolicy: EventTypeCollaborationPolicy;
 		venuePolicy: EventTypeVenuePolicy;
+		parentable: boolean;
 	};
 	category: { id: number; name: string };
 	parentEvent: { id: number; title: string } | null;
@@ -577,6 +578,27 @@ export type EventDetail = {
 				name: string;
 			};
 			isAvailable: boolean;
+		};
+	}[];
+};
+
+export type ChildEventData = {
+	id: number;
+	title: string;
+	status: EventStatus;
+	type: { id: number; name: string };
+	category: { id: number; name: string };
+	startsAt: string;
+	endsAt: string;
+	organizers: {
+		id: number;
+		name: string;
+	}[];
+	venueAllotments: {
+		id: number;
+		venue: {
+			id: number;
+			name: string;
 		};
 	}[];
 };
@@ -940,31 +962,31 @@ export type DashboardBodyResponseType = {
 		  }[]
 		| null;
 
-	upcomingEvents:
-		| {
-				id: number;
-				title: string;
-				parentEvent: {
-					id: number;
-					title: string;
-				} | null;
-				type: { id: number; name: string };
-				category: { id: number; name: string };
-				startsAt: string;
-				endsAt: string;
-				organizers: {
-					id: number;
-					name: string;
-				}[];
-				venueAllotments: {
-					id: number;
-					venue: {
-						id: number;
-						name: string;
-					};
-				}[];
-		  }[]
-		| null;
+	// upcomingEvents:
+	// 	| {
+	// 			id: number;
+	// 			title: string;
+	// 			parentEvent: {
+	// 				id: number;
+	// 				title: string;
+	// 			} | null;
+	// 			type: { id: number; name: string };
+	// 			category: { id: number; name: string };
+	// 			startsAt: string;
+	// 			endsAt: string;
+	// 			organizers: {
+	// 				id: number;
+	// 				name: string;
+	// 			}[];
+	// 			venueAllotments: {
+	// 				id: number;
+	// 				venue: {
+	// 					id: number;
+	// 					name: string;
+	// 				};
+	// 			}[];
+	// 	  }[]
+	// 	| null;
 
 	pendingReports:
 		| {
@@ -979,4 +1001,30 @@ export type DashboardBodyResponseType = {
 				completed_at: string;
 		  }[]
 		| null;
+};
+
+export const DASHBOARD_UPCOMING_EVENTS_SCOPES = ['own', 'all', 'approval'];
+export type DashboardUpcomingEventsScopeType = (typeof DASHBOARD_UPCOMING_EVENTS_SCOPES)[number];
+export type DashboardUpcomingEventsType = {
+	id: number;
+	title: string;
+	parentEvent: {
+		id: number;
+		title: string;
+	} | null;
+	type: { id: number; name: string };
+	category: { id: number; name: string };
+	startsAt: string;
+	endsAt: string;
+	organizers: {
+		id: number;
+		name: string;
+	}[];
+	venueAllotments: {
+		id: number;
+		venue: {
+			id: number;
+			name: string;
+		};
+	}[];
 };
