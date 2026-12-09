@@ -28,7 +28,7 @@
 			{#each events as event}
 				<button
 					onclick={() => {}}
-					class="flex w-full gap-x-sm gap-y-6 border-x border-b bg-background p-xs first:rounded-t-lg first:border-t last:rounded-b-lg max-lg:flex-col sm:justify-between"
+					class="flex w-full gap-x-sm gap-y-6 border-x border-b bg-background p-xs first:rounded-t-lg first:border-t last:rounded-b-lg max-sm:flex-col sm:justify-between"
 				>
 					<div class="flex items-center gap-sm">
 						{#if event.organizers.length === 1}
@@ -54,7 +54,7 @@
 							</div>
 						{/if}
 						<div class="flex flex-col">
-							<span class="text-md font-bold">{event.title}</span>
+							<span class="text-md text-left font-bold">{event.title}</span>
 							<div class="flex items-center gap-xxxs text-xs text-foreground/80">
 								<UsersRound size={15} />
 								{#each event.organizers as organizer, i}
