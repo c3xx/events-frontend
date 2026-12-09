@@ -82,7 +82,7 @@
 				{#if invitationEvent.data.event.parentEvent}
 					<div class="flex w-full flex-col">
 						<p class="text-xs text-muted-foreground">Parent Event</p>
-						<p class="text-sm font-bold">{invitationEvent.data.event.parentEvent}</p>
+						<p class="text-sm font-bold">{invitationEvent.data.event.parentEvent.title}</p>
 					</div>
 				{/if}
 				<div class="flex w-full flex-col">

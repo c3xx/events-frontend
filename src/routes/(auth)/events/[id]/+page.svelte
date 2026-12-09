@@ -253,6 +253,17 @@
 							</Tooltip.Root>
 						</Tooltip.Provider>
 					</div>
+					{#if event.data.parentEvent}
+						<p class="text-sm text-muted-foreground">
+							Part of
+							<a
+								href={`/events/${event.data.parentEvent.id}`}
+								class="font-medium text-foreground underline-offset-4 hover:underline"
+							>
+								{event.data.parentEvent.title}
+							</a>
+						</p>
+					{/if}
 				</div>
 				{#if errorText || successText}
 					<p
@@ -297,7 +308,7 @@
 							{/if} Cancel Event
 						</Button>
 					{/if}
-					{#if event.data.status !== 'pending'}
+					{#if event.data.status === 'draft'}
 						<Button onclick={onSubmitEvent} class="sm:flex-1">
 							{#if submitLoading}
 								<Loader size="15" class="animate-spin" />
