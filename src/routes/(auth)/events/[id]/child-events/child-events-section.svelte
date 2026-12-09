@@ -28,7 +28,7 @@
 			{#each events as event}
 				<button
 					onclick={() => {}}
-					class="flex gap-x-sm gap-y-6 border-x border-b bg-background p-xs first:rounded-t-lg first:border-t last:rounded-b-lg max-lg:flex-col sm:justify-between"
+					class="flex w-full gap-x-sm gap-y-6 border-x border-b bg-background p-xs first:rounded-t-lg first:border-t last:rounded-b-lg max-lg:flex-col sm:justify-between"
 				>
 					<div class="flex items-center gap-sm">
 						{#if event.organizers.length === 1}
