@@ -85,7 +85,7 @@
 				{#if eventAssignments.data.parentEvent}
 					<div class="flex w-full flex-col">
 						<p class="text-xs text-muted-foreground">Parent Event</p>
-						<p class="text-sm font-bold">{eventAssignments.data.parentEvent}</p>
+						<p class="text-sm font-bold">{eventAssignments.data.parentEvent.title}</p>
 					</div>
 				{/if}
 				<div class="flex w-full flex-col">
@@ -159,6 +159,40 @@
 						</div>
 					{/each}
 				</div>
+			</div>
+
+			<div class="space-y-2">
+				<div class="flex place-items-center justify-between">
+					<p class="text-lg font-medium">Venues</p>
+				</div>
+
+				{#if !eventAssignments.data.venueAllotments?.length}
+					<div class="rounded-lg border p-4 text-center text-muted-foreground">
+						<p class="text-xs italic">No venues requested</p>
+					</div>
+				{:else}
+					<div class="divide-y rounded-lg border">
+						{#each eventAssignments.data.venueAllotments as allotment}
+							<div class="px-3 pt-1 pb-2 first:rounded-t-lg last:rounded-b-lg">
+								<div>{allotment.venue.name}</div>
+
+								<div
+									class="mt-1 flex place-items-center justify-between gap-4 text-xs text-muted-foreground"
+								>
+									<div>
+										<div>{formatDateDayAndMonthAndYear(allotment.startsAt)}</div>
+										<div>{formatDateOnlyTime(allotment.startsAt)}</div>
+									</div>
+									<div>&hellip;</div>
+									<div class="text-right">
+										<div>{formatDateDayAndMonthAndYear(allotment.endsAt)}</div>
+										<div>{formatDateOnlyTime(allotment.endsAt)}</div>
+									</div>
+								</div>
+							</div>
+						{/each}
+					</div>
+				{/if}
 			</div>
 
 			<div class="space-y-2">
