@@ -9,7 +9,8 @@ import type {
 	VenueFacility,
 	VenueDetail,
 	AuthorityHolder,
-	AuthorityPermissionCode
+	AuthorityPermissionCode,
+	VenueAllottedEvent
 } from '$lib/types';
 
 export async function getVenueById(id: number) {
@@ -283,6 +284,26 @@ export async function removeVenueAuthorityHolder(venueId: number, authorityId: n
 	const res = await api
 		.delete(`venues/${venueId}/authorities/${authorityId}`)
 		.json<ApiResponse<true>>();
+	if (res.success) {
+		return res.data;
+	} else {
+		throw new Error(res.message);
+	}
+}
+
+export async function loadVenueAllottedEvents(
+	venueId: number,
+	filter: 'all' | 'upcoming' = 'all'
+) {
+	if (!venueId) {
+		throw new Error('Venue ID is required');
+	}
+	const response = await api.get(`venues/${venueId}/events`, { searchParams: { filter } });
+	const contentType = response.headers.get('content-type') ?? '';
+	if (!contentType.includes('application/json')) {
+		throw new Error(`Endpoint returned ${response.status} (non-JSON). Restart/update the backend server.`);
+	}
+	const res = await response.json<ApiResponse<VenueAllottedEvent[]>>();
 	if (res.success) {
 		return res.data;
 	} else {
