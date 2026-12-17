@@ -925,11 +925,10 @@ export type NotificationDataType = {
 
 export type DashboardBodyResponseType = {
 	statistics: {
-		approvedEvents: number;
-		pendingEventApprovals: number;
-		// pendingReports: number; // useless stat.
-	} | null;
-
+		key: 'approvedEvents' | 'pendingEventApprovals';
+		label: string;
+		value: number;
+	}[];
 	pendingEvents:
 		| {
 				id: number;

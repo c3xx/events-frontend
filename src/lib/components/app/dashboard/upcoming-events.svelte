@@ -44,7 +44,7 @@
 	});
 </script>
 
-<section class="flex flex-col gap-xs rounded-xl bg-muted p-xs" aria-label="Upcoming Events">
+<section class="flex flex-col gap-xs rounded-xl bg-muted p-sm" aria-label="Upcoming Events">
 	<div class="flex items-center justify-between">
 		<h2 class="text-xl font-bold">Upcoming Events</h2>
 		<Popover.Root bind:open={eventScopePopupOpen}>

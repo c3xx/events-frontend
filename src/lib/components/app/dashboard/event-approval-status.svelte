@@ -21,7 +21,7 @@
 </script>
 
 {#if dashboardData.state !== 'success' || (dashboardData.state === 'success' && dashboardData.data.pendingEvents !== null)}
-	<section class="flex flex-col gap-xs rounded-xl bg-muted p-xs" aria-label="Event Approval Status">
+	<section class="flex flex-col gap-xs rounded-xl bg-muted p-sm" aria-label="Event Approval Status">
 		{#if dashboardData.state === 'pending'}
 			<div class="flex flex-col gap-3">
 				{#each Array.from({ length: 3 }) as _, i (i)}
