@@ -182,7 +182,7 @@
 				<!-- Place the necessary widgets here -->
 				<EventApprovalStatus {dashboardData} />
 				<ApproverStatistics {dashboardData} />
-				<UpcomingEvents {dashboardData} />
+				<UpcomingEvents />
 			</div>
 		</div>
 		<div class="flex w-full flex-col gap-r-pad sm:max-w-70">

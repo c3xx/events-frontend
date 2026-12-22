@@ -901,27 +901,27 @@ export type AuthorityHolder = {
 };
 
 //dashboard
-export type NotificationDataType = {
-	id: number;
-	type: 'event-invitation' | 'event-approval'; //more to add
-	timestamp: string;
-	sender: {
-		id: number;
-		fullName: string;
-		role: {
-			id: number;
-			name: string;
-		};
-		organization: {
-			id: number;
-			name: string;
-			type: {
-				id: number;
-				name: string;
-			};
-		};
-	};
-};
+// export type NotificationDataType = {
+// 	id: number;
+// 	type: 'event-invitation' | 'event-approval'; //more to add
+// 	timestamp: string;
+// 	sender: {
+// 		id: number;
+// 		fullName: string;
+// 		role: {
+// 			id: number;
+// 			name: string;
+// 		};
+// 		organization: {
+// 			id: number;
+// 			name: string;
+// 			type: {
+// 				id: number;
+// 				name: string;
+// 			};
+// 		};
+// 	};
+// };
 
 export type DashboardBodyResponseType = {
 	statistics: {
@@ -1027,3 +1027,86 @@ export type DashboardUpcomingEventsType = {
 		};
 	}[];
 };
+
+type NotificationInvitationReceived = {
+	type: 'invitation.received';
+	data: {
+		invitationId: number;
+		eventId: number;
+		eventName: string;
+		senderOrganizationId: number;
+		senderOrganizationName: string;
+		recipientOrganizationId: number;
+		intendedRole: 'co_host';
+	};
+};
+
+type NotificationInvitationResponded = {
+	type: 'invitation.responded';
+	data: {
+		invitationId: number;
+		eventId: number;
+		eventName: string;
+		senderOrganizationId: number;
+		recipientOrganizationId: number;
+		recipientOrganizationName: string;
+		response: 'accepted' | 'rejected';
+	};
+};
+
+type NotificationWorkflowApprovalAssigned = {
+	type: 'workflow.approval_assigned';
+	data: {
+		eventId: number;
+		eventName: string;
+		workflowInstanceId: number;
+		stepId: number;
+		stepName: string;
+	};
+};
+
+type NotificationWorkflowStepCompleted = {
+	type: 'workflow.step_completed';
+	data: {
+		eventId: number;
+		eventName: string;
+		workflowInstanceId: number;
+		stepId: number;
+		stepName: string;
+		nextStepName?: string | null | undefined;
+	};
+};
+
+type NotificationWorkflowRejected = {
+	type: 'workflow.rejected';
+	data: {
+		eventId: number;
+		eventName: string;
+		workflowInstanceId: number;
+		stepId: number;
+		stepName: string;
+		remarks: string | null;
+	};
+};
+
+type NotificationWorkflowApproved = {
+	type: 'workflow.approved';
+	data: {
+		eventId: number;
+		eventName: string;
+		workflowInstanceId: number;
+	};
+};
+
+export type NotificationDataType = {
+	id: number;
+	createdAt: string;
+	readAt: string | null;
+} & (
+	| NotificationInvitationReceived
+	| NotificationInvitationResponded
+	| NotificationWorkflowApprovalAssigned
+	| NotificationWorkflowStepCompleted
+	| NotificationWorkflowRejected
+	| NotificationWorkflowApproved
+);

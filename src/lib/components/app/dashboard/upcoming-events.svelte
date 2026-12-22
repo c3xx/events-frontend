@@ -10,10 +10,10 @@
 	import { Check, MapPin, UsersRound } from '@lucide/svelte';
 	import Separator from '$lib/components/ui/separator/separator.svelte';
 	import ShapeAvatarSvg from '../shape-avatar-svg.svelte';
-	import { loadDashboardUpcomingEvents } from '$lib/api/me/upcoming-events';
 	import * as Popover from '$lib/components/ui/popover/index';
 	import { buttonVariants } from '$lib/components/ui/button';
 	import Button from '$lib/components/ui/button/button.svelte';
+	import { loadDashboardUpcomingEvents } from '$lib/api/me/dashboard';
 
 	// let { dashboardData }: { dashboardData: LoadedData<DashboardUpcomingEventsType> } = $props();
 	let upcomingEvents: LoadedData<DashboardUpcomingEventsType[]> = $state({
