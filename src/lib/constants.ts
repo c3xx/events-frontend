@@ -19,14 +19,16 @@ export const UNPROTECTED_ROUTES = [
 	'/',
 	'/forgot-password',
 	'/new-password',
-	'/set-password'
+	'/set-password',
+	'/public'
 ];
 export const UNPROTECTED_ROUTE_IDS: (typeof page.route.id)[] = [
 	'/(unauth)/login',
 	'/(unauth)',
 	'/(unauth)/forgot-password',
 	'/(unauth)/new-password',
-	'/(unauth)/set-password'
+	'/(unauth)/set-password',
+	'/public'
 ];
 
 export const ROUTE_PERMISSIONS: Record<string, UserPermissionCode[]> = {
