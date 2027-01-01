@@ -1028,6 +1028,12 @@ export type DashboardUpcomingEventsType = {
 	}[];
 };
 
+export type PublicEventPeriod = 'upcoming' | 'completed';
+export type PublicEvent = Pick<
+	DashboardUpcomingEventsType,
+	'id' | 'title' | 'startsAt' | 'endsAt' | 'organizers'
+> & { bannerUrl: string | null };
+
 type NotificationInvitationReceived = {
 	type: 'invitation.received';
 	data: {
