@@ -1028,6 +1028,23 @@ export type DashboardUpcomingEventsType = {
 	}[];
 };
 
+export type PublicEventDetail = Pick<
+	DashboardUpcomingEventsType,
+	'id' | 'title' | 'startsAt' | 'endsAt' | 'organizers'
+> & {
+	bannerUrl: string | null;
+	description: string;
+	venues: {
+		id: number;
+		name: string;
+	}[];
+	coordinators: {
+		name: string;
+		phone: string;
+	}[];
+	registrationUrl: string | null;
+};
+
 type NotificationInvitationReceived = {
 	type: 'invitation.received';
 	data: {
